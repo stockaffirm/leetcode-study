@@ -93,6 +93,15 @@
   function detHtml2(key){ const d = S.det && S.det[key]; if(!d) return "";
     const ul = a => `<ul style="margin:4px 0;padding-left:20px">${a.map(b => `<li>${esc(b)}</li>`).join("")}</ul>`;
     return `<details class="lk"><summary>From the exam guide</summary>${d.d ? `<p style="margin:4px 0;font-size:13px">${esc(d.d)}</p>` : `${d.k && d.k.length ? `<small><b>Knowledge of</b></small>${ul(d.k)}` : ""}${d.s && d.s.length ? `<small><b>Skills in</b></small>${ul(d.s)}` : ""}`}</details>`; }
+  /* Mind maps: private Claude pages (open while signed in to Claude). Content is not stored on this site. */
+  const MINDMAPS = [
+    ["P", "Architect Professional", "Five modules: platform and solution design, enterprise integration, responsible AI, stakeholders and go-to-market, team enablement.", "https://claude.ai/artifact/4ASkrXA2enfUnT8QpGQcVd"],
+    ["A", "Architect Foundations", "Exam overview, the five domains, preparation exercises, sample questions and the seven prep courses.", "https://claude.ai/artifact/CFuT8ZQ4xzxYQCu6x3g2Dy"]
+  ];
+  function mmHtml(){
+    const rows = MINDMAPS.filter(m => S.exam === "ALL" || S.exam === m[0]);
+    return `<div class="card"><h3>Mind maps</h3><p style="margin:4px 0">Click a box to open its branch. The question mark on a box opens a short explanation taken from the source. Revise a whole exam in one walk, top to bottom.</p>${rows.length ? rows.map(m => `<div class="it"><h3>${esc(m[1])}</h3><p style="margin:4px 0;font-size:14px">${esc(m[2])}</p><p style="margin:4px 0"><a href="${esc(safeUrl(m[3]))}" target="_blank" rel="noopener noreferrer">Open the ${esc(m[1])} mind map →</a></p></div>`).join("") : `<p class="msg">No mind map for this exam yet.</p>`}<small>These open on claude.ai and need you signed in there.</small></div>`;
+  }
   function bpHtml(){
     const B = S.bp && S.bp[S.exam]; if(!B) return `<div class="card"><p class="msg">Pick an exam above to see its blueprint.</p></div>`;
     const e = S.plan && S.plan.exams[S.exam]; let T = 0, Dn = 0; B.forEach(dom => dom.o.forEach(o => { T++; if(objDone(objInfo(o))) Dn++; }));
@@ -134,8 +143,8 @@
       `<p class="lead">Watch the lesson, read the source, then explain or implement it from memory. Tick each step.${S.meta.udemyHome ? ` <a href="${esc(safeUrl(S.meta.udemyHome))}" target="_blank" rel="noopener noreferrer">Open Udemy</a>` : ""}</p>
       <div class="card"><h2>${pct}% complete</h2><div class="bar"><i style="width:${pct}%"></i></div><small>${T.di} of ${T.ti} topics fully mastered · ${T.d} of ${T.t} steps</small>
       <div class="flt"><small>Exam:</small>${[["ALL", "All"], ["P", "Professional"], ["A", "Arch. Foundations"], ["D", "Dev. Foundations"]].map(([k, l]) => `<button class="btn sm${S.exam === k ? " on" : ""}" data-e="${k}">${l}</button>`).join("")}</div>
-      <div class="flt"><small>View:</small>${[["topics", "Topics"], ["bp", "Exam blueprint"]].map(([k, l]) => `<button class="btn sm${(S.view || "topics") === k ? " on" : ""}" data-v="${k}">${l}</button>`).join("")}</div>
-      ${next ? `<div class="btns"><button class="btn sm pri" id="nx">Jump to next unfinished topic</button></div>` : `<p class="msg">Everything in this view is done.</p>`}</div>` + (S.view === "bp" ? bpHtml() : blueprint() +
+      <div class="flt"><small>View:</small>${[["topics", "Topics"], ["bp", "Exam blueprint"], ["mm", "Mind maps"]].map(([k, l]) => `<button class="btn sm${(S.view || "topics") === k ? " on" : ""}" data-v="${k}">${l}</button>`).join("")}</div>
+      ${next ? `<div class="btns"><button class="btn sm pri" id="nx">Jump to next unfinished topic</button></div>` : `<p class="msg">Everything in this view is done.</p>`}</div>` + (S.view === "bp" ? bpHtml() : S.view === "mm" ? mmHtml() : blueprint() +
       OS.map(s => { const idx = s.items.map((it, i) => i).filter(i => vis(s.items[i])); if(!idx.length) return "";
         const dn = idx.filter(i => itemDone(s, i)).length;
         return `<details class="sec" data-o="${s.ord}"${open.has(s.ord) ? " open" : ""}><summary><span>${String(s.ord).padStart(2, "0")}. ${esc(s.title)}</span><span class="cnt">${dn}/${idx.length}</span></summary>` +
