@@ -96,7 +96,10 @@
   /* Mind maps: private Claude pages (open while signed in to Claude). Content is not stored on this site. */
   const MINDMAPS = [
     ["P", "Architect Professional", "Five modules: platform and solution design, enterprise integration, responsible AI, stakeholders and go-to-market, team enablement.", "https://claude.ai/artifact/4ASkrXA2enfUnT8QpGQcVd"],
-    ["A", "Architect Foundations", "Exam overview, the five domains, preparation exercises, sample questions and the seven prep courses.", "https://claude.ai/artifact/CFuT8ZQ4xzxYQCu6x3g2Dy"]
+    ["A", "Architect Foundations", "Exam overview, the five domains, preparation exercises, sample questions and the seven prep courses.", "https://claude.ai/artifact/CFuT8ZQ4xzxYQCu6x3g2Dy"],
+    ["D", "Developer Foundations", "Exam overview, the eight domains, sample questions and the prep course modules, with Claude Code in Action, the Claude API and Model Context Protocol courses.", "https://claude.ai/artifact/57d7MoHUTj1goKJjyHsvUS"],
+    ["DP", "Developer Professional", "Exam overview, the eight domains, sample questions and all eight prep course modules.", "https://claude.ai/artifact/38RZzu1rXVSJcHaj4ULDjf"],
+    ["AS", "Associate Foundations", "Exam overview (updated guide from December 7), six domains, sample questions and the prep courses, including Claude Cowork.", "https://claude.ai/artifact/Tspayu8Gopmzf9vkCFRYk5"]
   ];
   function mmHtml(){
     const rows = MINDMAPS.filter(m => S.exam === "ALL" || S.exam === m[0]);
