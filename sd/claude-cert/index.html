@@ -115,7 +115,7 @@
             return `<div class="it"><div class="ob"><button class="ckb" role="checkbox" aria-checked="${st}" aria-label="${esc(o.t)}" data-ob="${di}.${oi}">${st === "true" ? "✓" : st === "mixed" ? "–" : ""}</button><div><div>${esc(o.t)}</div>${detHtml(S.exam + "." + di + "." + oi)}<details class="lk"><summary>${x.done}/${x.total} topics</summary>${x.ts.map(t => `<div><a href="#" data-j="${t.s.ord}.${t.i}">${itemDone(t.s, t.i) ? "✓ " : ""}${esc(t.it.t)}</a></div>`).join("")}</details></div></div></div>`; }).join("") + `</details>`; }).join("");
   }
 
-  const head = () => `<div class="top"><a href="../">← System Design Prep</a><span class="who">${S.user ? esc(S.user.email || "") + ' · <a href="#" id="so">Sign out</a>' : ""}</span></div><h1>Claude Certification Tracker</h1>`;
+  const head = () => `<div class="top"><a href="../">← System Design Prep</a><span class="who">${S.user ? esc(S.user.email || "") + ' · <a href="#" id="so">Sign out</a>' : ""}</span></div><h1>Claude Certification Tracker</h1><p style="margin:4px 0 10px"><a href="maps/">Mindmaps for each exam →</a></p>`;
   function gate(){
     if(!S.user) return `<p class="lead">Private study tracker. Access is by approval.</p><div class="card"><h2>Sign in</h2><p>Sign in with the same account you use for System Design Prep.</p><div class="btns">${PROVIDERS.map((p, i) => `<button class="btn${i ? "" : " pri"}" data-p="${p}">Continue with ${p === "google" ? "Google" : "GitHub"}</button>`).join("")}</div></div>`;
     if(S.access === "denied") return `<div class="card"><h2>Access not granted</h2><p>This request was not approved.</p></div>`;
