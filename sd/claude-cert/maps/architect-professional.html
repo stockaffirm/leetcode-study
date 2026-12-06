@@ -306,7 +306,7 @@ const MOD_M1={num:'M1',t:'Claude Platform &amp; Solution Design',c:[
   N('Extended thinking',
     P('Per-request: model reasons in a separate block before answering; billed as output tokens and adds latency'),
     P('Adaptive thinking (the model decides whether and how much to think) with <code>effort</code> is recommended on Opus 4.6+, Sonnet 4.6+ and Sonnet 5, and is the only mode on Claude Fable 5. You pay for thinking tokens actually used, not the length of the visible summary'),
-    P('Current control is adaptive thinking with the <code>effort</code> parameter; the old <code>budget_tokens</code> is deprecated on 4.6-generation models and removed on Sonnet 5 (returns 400). Verify against current docs'),
+    P('Current control is adaptive thinking with the <code>effort</code> parameter; the old <code>budget_tokens</code> is deprecated, and Claude 4.7 and later models (including Sonnet 5) reject it with a 400 error. Verify against current docs'),
     R('Run evals without it first. Turn it on only for a measured accuracy gap, never as "it cannot hurt"')),
   N('Eval gate before any model change',
     P('Curated test set covering the real distribution of work'),
@@ -321,7 +321,11 @@ const MOD_M1={num:'M1',t:'Claude Platform &amp; Solution Design',c:[
   A('What is the context strategy at start, in the middle, on demand, and when full?'),
   A('Is extended thinking on anywhere without a measured accuracy gap?'),
   A('Is cost per call modelled at production volume, including growth of context per turn?'),
-  A('Which single setting is load-bearing for my binding constraint, and what breaches first if I relax it?')
+  A('Which single setting is load-bearing for my binding constraint, and what breaches first if I relax it?'),
+  N("Dec 7 update: model and context skills <small>Dec 7 update</small>",
+    P("Guide v1.1 Domain 2 names model tier selection, reasoning effort and context lifecycle (context editing, memory tool, compaction), and cache breakpoints with Skill packaging; worked examples in M6 Domain 2"),
+    P("Model version migration is now its own skill (Domain 4): a deprecated model works until its retirement date, then requests fail; plan the switch with evaluations (M6 Domain 4)"),
+    T("Thinking and effort settings are part of the cached prompt on some models: changing them mid-conversation can invalidate the cache"))
 ]},
 
 {num:'5',t:'Prompting as architecture: prompts are governed assets',c:[
@@ -357,7 +361,9 @@ const MOD_M1={num:'M1',t:'Claude Platform &amp; Solution Design',c:[
   A('Where does the stable prefix end and per-request content begin?'),
   A('Is every must-never rule enforced by structure, not just wording?'),
   A('Template or Skill, and why?'),
-  A('Is caching actually worth it at this call frequency and prefix size?')
+  A('Is caching actually worth it at this call frequency and prefix size?'),
+  N("Dec 7 update: prompting skills <small>Dec 7 update</small>",
+    P("Guide v1.1 tests diagnosing an underspecified system prompt and choosing a technique (zero-shot, few-shot, prompted reasoning versus native thinking, structured output) for an observed failure without extra token cost; see M6 Domain 2"))
 ]},
 
 {num:'6',t:'Entry point, interface, route, and governance',c:[
@@ -383,7 +389,7 @@ const MOD_M1={num:'M1',t:'Claude Platform &amp; Solution Design',c:[
       P('CLAUDE.md (standing context), Skills (on-demand procedures), Subagents (isolated, restricted helpers), MCP servers (tools across clients)')),
     N('Governing: what it may touch',
       P('Hooks: deterministic gates it cannot skip'),
-      P('Six permission modes: default asks before each action; acceptEdits approves file edits plus mkdir, touch, rm, mv, cp, sed; plan is read-only until a plan is approved; auto uses a classifier (research preview, admin-enabled on Team and Enterprise); dontAsk auto-denies anything not in allow rules (locked-down CI); bypassPermissions skips all checks (containers or CI only)'),
+      P('Six permission modes: default asks before each action; acceptEdits approves file edits plus mkdir, touch, rm, mv, cp, sed; plan is read-only until a plan is approved; auto lets a separate classifier model review each action (the built-in starting mode for interactive sessions in recent Claude Code versions; admins can turn it off in managed settings); dontAsk auto-denies anything not in allow rules (locked-down CI); bypassPermissions skips all checks (containers or CI only)'),
       P('Sandboxing and restricted execution: the environment enforces the boundary, not just agent judgment')),
     R('Permissions govern what the agent may touch; hooks govern what must happen before or after an action')),
   N('Delivery route (what the partner already signed)',
@@ -416,7 +422,11 @@ const MOD_M1={num:'M1',t:'Claude Platform &amp; Solution Design',c:[
   A('Which governing constraint (privilege, HIPAA, GDPR, FedRAMP, residency) removes options first?'),
   A('Do I need MCP, or is there only one client?'),
   A('Which route has the partner already contracted, and does it lag on a feature I need?'),
-  A('Is any high-consequence path running on the weakest deterministic guarantee?')
+  A('Is any high-consequence path running on the weakest deterministic guarantee?'),
+  N("Dec 7 update: surfaces, runtimes and named regulations <small>Dec 7 update</small>",
+    P("Guide v1.1 names four deployment surfaces (Anthropic API, Amazon Bedrock, Google Vertex AI, Microsoft Foundry) and three agent runtimes (Messages API loop, self-hosted Agent SDK or headless Claude Code, Claude Managed Agents); see M6 Domain 1 and M6 lesson 3"),
+    P("The new guide names no regulation; HIPAA, GDPR and FedRAMP above remain useful examples, but items state the obligation (residency, retention, audit) and test which control evidences it"),
+    T("Zero data retention is about how long data is kept, not where it is processed; it does not satisfy a residency obligation (official sample 1)"))
 ]},
 
 {num:'Finish',t:'Assembly: one brief, five decisions, one defensible answer',c:[
@@ -578,7 +588,12 @@ const MOD_M2={num:'M2',t:'Enterprise Integration &amp; Production',c:[
   A("Can this behavior be checked by a function? If yes, code-based; if it needs interpretation, a calibrated judge <small>S2</small>"),
   A("Does the golden dataset match the production input distribution, including edge and adversarial cases? <small>S3</small>"),
   A("Was the eval set updated to match the change I am about to ship? <small>S2</small>"),
-  A("Is the judge calibrated against human labels and a different model from the one it grades? <small>S2</small>")
+  A("Is the judge calibrated against human labels and a different model from the one it grades? <small>S2</small>"),
+  N("Dec 7 update: evaluation skills <small>Dec 7 update</small>",
+    P("Coverage gaps: name the missing dimension (accuracy, groundedness, latency, cost, safety, security) or the wrong grading target"),
+    P("Judge bias: position (swap order, keep only consistent verdicts), verbosity (length-controlled rubric), self-preference (judge from another model family), drift (pin the judge version, re-calibrate on human labels)"),
+    P("Experimental design: several trials per case, paired across both configurations, to separate the configuration effect from run-to-run variance"),
+    P("See M6 Domain 4 for worked examples, including model version migration"))
 ]},
 
 {num:'3',t:'From POC to production: cost, latency, reliability',c:[
@@ -667,7 +682,11 @@ const MOD_M2={num:'M2',t:'Enterprise Integration &amp; Production',c:[
   A("What are my call volume, token budget per request (as a distribution) and model tier, and does the monthly cost fit the ceiling? <small>S5</small>"),
   A("What is my p95 under concurrent load, not median? <small>S5</small>"),
   A("What happens when the primary endpoint errors at peak: retry, fallback, circuit breaker, each at the right layer? <small>S5</small>"),
-  A("What breaks first in my architecture type, and what is the named mitigation? <small>S5</small>")
+  A("What breaks first in my architecture type, and what is the named mitigation? <small>S5</small>"),
+  N("Dec 7 update: reliability controls <small>Dec 7 update</small>",
+    R("Make retries safe before making them frequent: a side-effecting tool needs an idempotency key, or a retry after a client timeout repeats the effect (official sample 2: double reimbursements)"),
+    P("429 with retry-after: wait as told; 429 without retry-after can be a spend cap that no retry fixes; sharp usage ramps can return 429 below your limits; 529 means overloaded; honor the x-should-retry header"),
+    P("See M6 Domain 3"))
 ]},
 
 {num:'4',t:'Use-case sizing and feasibility',c:[
@@ -934,7 +953,11 @@ const MOD_M2={num:'M2',t:'Enterprise Integration &amp; Production',c:[
   A("Which entry points and routes survive the governing regulation or policy? <small>S11</small>"),
   A("Is identity injected by the server, and does Claude honor the same authorization model as the underlying system? <small>S11</small>"),
   A("Is every field in the context window necessary for the language task? <small>S11, S12</small>"),
-  A("What will I need to reconstruct after an incident, and is it logged per tenant? <small>S11</small>")
+  A("What will I need to reconstruct after an incident, and is it logged per tenant? <small>S11</small>"),
+  N("Dec 7 update: integration is now the largest domain <small>Dec 7 update</small>",
+    P("Domain 3 rose to 21% (official), about 13 of 60 scored items; eight skills: least privilege, authentication posture, binding constraint, monitoring gaps, retrieval architecture, connection mechanism, progressive discovery, reliability controls"),
+    P("Workload Identity Federation lets a service authenticate with short-lived tokens from your own identity provider instead of a static API key"),
+    P("See M6 Domain 3"))
 ]},
 
 {num:'6',t:'A/B testing and observability at scale',c:[
@@ -1415,7 +1438,12 @@ const MOD_M3={num:'M3',t:'Responsible AI, Safety &amp; Risk for Architects',c:[
   A("For each check: model-based or deterministic, and what does it miss that another control covers? <small>S7</small>"),
   A("What happens when each control errors: fail open or fail closed? <small>S7</small>"),
   A("Is every side-effecting tool behind a deterministic authorization check before it runs? <small>S7, S8</small>"),
-  A("Has each skill been audited, sandboxed and sourced from a trusted registry? <small>S7</small>")
+  A("Has each skill been audited, sandboxed and sourced from a trusted registry? <small>S7</small>"),
+  N("Dec 7 update: prompt injection and risk ranking <small>Dec 7 update</small>",
+    P("Injection entry points the guide names: retrieved documents, tool results, MCP server responses, third-party Skills"),
+    R("Untrusted content is data, never instruction: separate reading from acting, keep tools that can send data out away from agents that read untrusted content, and enforce outside the model"),
+    P("Risk ranking now names token and quota exhaustion and dependency or supply-chain risk alongside attack surface and failure modes"),
+    P("See M6 Domain 5"))
 ]},
 
 {num:'4',t:'Fairness and transparency',c:[
@@ -1552,7 +1580,10 @@ const MOD_M3={num:'M3',t:'Responsible AI, Safety &amp; Risk for Architects',c:[
   A("Is this decision hard to reverse or expensive when wrong, and is the confidence signal calibrated? <small>S13</small>"),
   A("Pre-action, post-action or sampled: which placement fits the reversibility and volume? <small>S13</small>"),
   A("Does the reviewer see the inputs, the output and the flag reason? <small>S13, S14</small>"),
-  A("Is the queue sized to what a reviewer can actually read, or will it cause consent fatigue? <small>S13, S14</small>")
+  A("Is the queue sized to what a reviewer can actually read, or will it cause consent fatigue? <small>S13, S14</small>"),
+  N("Dec 7 update: official sample 3 <small>Dec 7 update</small>",
+    P("Gate only the irreversible, high-stakes step (an immediate charge); let reversible, audited steps run; constrain outbound actions deterministically"),
+    T("Wrong: gating every step, gating only the plan, relying on post-execution audit for irreversible actions, or gating on the model's self-reported confidence"))
 ]},
 
 {num:'6',t:'Compliance: obligations to controls with evidence',c:[
@@ -1602,7 +1633,12 @@ const MOD_M3={num:'M3',t:'Responsible AI, Safety &amp; Risk for Architects',c:[
   A("Does each obligation have a technical control, a named owner and an evidence artifact? <small>S16</small>"),
   A("Can I show a reviewer proof the control is live today, not only a design document? <small>S16, S17</small>"),
   A("Do logs, caches, monitoring and retention paths stay inside the approved boundary? <small>S16</small>"),
-  A("How often is the register revalidated as configurations drift? <small>S16</small>")
+  A("How often is the register revalidated as configurations drift? <small>S16</small>"),
+  N("Dec 7 update: regulations are no longer named <small>Dec 7 update</small>",
+    P("Per both third-party comparisons, the old guide named GDPR, HIPAA and FedRAMP; guide v1.1 names none"),
+    P("The new skill: pick the control set that evidences a stated obligation from data residency and deployment surface, retention and zero data retention, PII detection and redaction, audit logging, tenant isolation"),
+    T("Residency (where) and retention (how long) are different obligations; zero data retention also covers eligible features only"),
+    P("See M6 Domain 5"))
 ]},
 
 {num:'7',t:'Cumulative: assemble a responsible deployment',c:[
@@ -1752,7 +1788,12 @@ const MOD_M4={num:'M4',t:'Stakeholder Engagement, Lifecycle &amp; Go-to-Market',
     P("Discovery and tradeoff framing = discovery-and-design work; feedback loop = monitoring-and-iteration; documentation = handoff; entry-point selection with outcome document closes the loop"),
     R("Identifying the phase a decision belongs to lets you judge when one phase is ready to move to the next")),
   T("Disclaimer <small>S1</small>: educational content, not legal, financial or professional advice; products change, so verify on Anthropic's website or docs; examples are illustrative and often fictitious; mention of a company does not imply endorsement; Anthropic's terms, policies and documentation control on any conflict"),
-  A("Which lifecycle phase does this decision belong to, and is that phase ready to hand over? <small>S1</small>")
+  A("Which lifecycle phase does this decision belong to, and is that phase ready to hand over? <small>S1</small>"),
+  N("Dec 7 update: this domain shrank from 14% to 7% <small>Dec 7 update</small>",
+    P("New weight 7% is official (about 4 of 60 scored items); the old 14% is from third-party comparisons"),
+    P("Three skills remain: unsupportable commitments in requirements and SLAs, architecture decision records, operational handoff completeness"),
+    T("Go-to-market, demo design and objection handling in this module are not among the new guide's skills; study them last"),
+    P("See M6 Domain 6"))
 ]},
 
 {num:'2',t:'Discovery: structured elicitation',c:[
@@ -1977,7 +2018,9 @@ const MOD_M4={num:'M4',t:'Stakeholder Engagement, Lifecycle &amp; Go-to-Market',
   A("What do we gain, give up, and what does reversal cost once built around it? <small>S5</small>"),
   A("In a regulated setting, what does this do to our compliance posture? <small>S5</small>"),
   A("Does the demo use the buyer's own scenario, data shapes and a pre-chosen limit? <small>S5</small>"),
-  A("Which objection category is this (capability, governance, design-choice), and have I answered it that way? <small>S5</small>")
+  A("Which objection category is this (capability, governance, design-choice), and have I answered it that way? <small>S5</small>"),
+  N("Dec 7 update <small>Dec 7 update</small>",
+    T("Guide v1.1 lists no go-to-market or demo skill; keep the trade-off framing, which feeds architecture decision records (state the trade-off and residual risk without overstating certainty about model behavior)"))
 ]},
 
 {num:'4',t:'Feedback loops and SLAs',c:[
@@ -2068,7 +2111,10 @@ const MOD_M4={num:'M4',t:'Stakeholder Engagement, Lifecycle &amp; Go-to-Market',
   A("Which signals map to which trigger, owner and action, including slow drifts with no error-rate alert? <small>S9</small>"),
   A("Does each SLA threshold trace to a UX expectation, business criticality or eval acceptance criteria? <small>S8</small>"),
   A("Which regulated checkpoints must fire on a schedule, and are they in the governance table before launch? <small>S8</small>"),
-  A("Have I given the stakeholder a consumption forecast at production volume and the spend-control posture? <small>S8</small>")
+  A("Have I given the stakeholder a consumption forecast at production volume and the spend-control posture? <small>S8</small>"),
+  N("Dec 7 update: unsupportable commitments <small>Dec 7 update</small>",
+    P("Skill: spot a promise the architecture cannot keep (100% accuracy, zero hallucination, fixed latency under variable load, identical outputs) and specify the requirement clarification or design change"),
+    P("See M6 Domain 6"))
 ]},
 
 {num:'5',t:'Documentation for handoff and audit',c:[
@@ -2135,7 +2181,11 @@ const MOD_M4={num:'M4',t:'Stakeholder Engagement, Lifecycle &amp; Go-to-Market',
   A("Does the document carry the decision, rejected alternatives, tradeoff, owner, evidence artifact and audit-ready status? <small>S11</small>"),
   A("Which choices are load-bearing for compliance, and is their rationale written down? <small>S12</small>"),
   A("Could a competent Architect who was not in the room make a safe change from this document? <small>S11</small>"),
-  A("Are assumptions labeled as assumptions, and do open items have owners and resolution criteria? <small>S11</small>")
+  A("Are assumptions labeled as assumptions, and do open items have owners and resolution criteria? <small>S11</small>"),
+  N("Dec 7 update: decision records and handoff <small>Dec 7 update</small>",
+    P("Decision record: revise a draft that ignores a stakeholder constraint so the trade-off and residual risk are explicit"),
+    P("Handoff: find the missing assumption, dependency or runbook element that would block the receiving team"),
+    P("See M6 Domain 6"))
 ]},
 
 {num:'6',t:'Entry point selection and the outcome document',c:[
@@ -2448,7 +2498,11 @@ const MOD_M5={num:'M5',t:'Team Enablement &amp; Operational Productivity',c:[
   N("Cost, complexity, risk <small>S2</small>",
     P("Cost: setup time (shared config, rollout plan, skills packaging) up front; far cheaper than reconciling forty drifted configurations"),
     P("Complexity: distribution governance, who can reach, update and revoke each shared asset; decide per asset"),
-    T("Risk: a shared asset (skill, config) with no versioning or rollback; one bad change reaches the whole team before anyone can stop it"))
+    T("Risk: a shared asset (skill, config) with no versioning or rollback; one bad change reaches the whole team before anyone can stop it")),
+  N("Dec 7 update: packaging and configuration <small>Dec 7 update</small>",
+    P("Guide v1.1 names plugin contents (skills, hooks, subagents, commands, MCP configuration), marketplace and managed settings, and asks which controls to enforce centrally so a workflow stays safe when it runs unattended"),
+    P("Permission modes named: default, acceptEdits, plan, auto, dontAsk, bypassPermissions; headless runs (claude -p) and the Agent SDK deny calls that need approval unless allowed"),
+    P("See M6 Domain 7"))
 ]},
 
 {num:'3',t:'Team Setup checkpoint: design the distribution strategy',c:[
@@ -2526,7 +2580,10 @@ const MOD_M5={num:'M5',t:'Team Enablement &amp; Operational Productivity',c:[
   N("Cost, complexity, risk <small>S4</small>",
     P("Cost: AI lowers the cost of producing code, raising the volume reaching review; the checklist keeps that volume from overwhelming the quality bar"),
     P("Complexity: cultural, not technical; holding AI code to the same standard as hand-written code, especially when it ships faster and looks right"),
-    T("Risk: judgment erosion; shipping output no one understands because it passed shallow checks, until an unreasoned input reaches production"))
+    T("Risk: judgment erosion; shipping output no one understands because it passed shallow checks, until an unreasoned input reaches production")),
+  N("Dec 7 update: accountability for AI-generated code <small>Dec 7 update</small>",
+    P("Skill: find the control that keeps a human owner for AI-generated code: an author who can explain the change, normal review, required tests and checks, AI review as advisory"),
+    P("See M6 Domain 7"))
 ]},
 
 {num:'5',t:'Dev Workflows exercise: define the verification checklist',c:[
@@ -2662,59 +2719,93 @@ const MOD_M6={num:'M6',t:'Dec 7, 2026 exam update: what changed',c:[
   N("Which exams use which guide <small>S1</small>",
     P("Exams taken through 6 Dec 2026 follow the old Claude Certified Architect – Professional (CCAR-P) guide"),
     P("Exams taken from 7 Dec 2026 follow guide version 1.1 (official PDF, read directly)"),
-    P("Old-guide numbers come from third-party comparisons (Szymon Paluch, DEV Community); the old official guide was not read")),
-  N("Format <small>S1</small>",
-    P("Items: 63 before, 70 now (60 scored, 10 unscored and not identified to you)"),
-    P("Unchanged: 120 minutes, pass mark 720 on a 100 to 1,000 scale, fee $175, certificate valid 12 months"),
-    P("Pace tightens from about 1.9 to 1.7 minutes per item"),
-    P("Prerequisite: none; Architect – Foundations is recommended and its scope is assumed knowledge"),
-    T("Sources disagree on whether multiple-response items remain: do not assume either way")),
+    P("Old-guide numbers come from two third-party comparisons (Szymon Paluch, DEV Community / Runbook) that agree with each other; the old official guide was not read here"),
+    T("Pearson's line, quoted by Paluch: if you test on 7 December or later, use the updated guide. Neither source says which time zone sets the cut-over")),
+  N("Format, new guide (official) <small>S1</small>",
+    P("70 items: 60 scored, 10 unscored; unscored items are not identified, so treat every item as scored"),
+    P("120 minutes, about 1.7 minutes per item; scaled score 100 to 1,000, pass at 720; fee $175 (US dollars, before any partner discount)"),
+    P("Scenario-based multiple-choice items; each item states how many responses to select, so read that instruction on every item"),
+    P("Proctored online (OnVUE) or at a Pearson test center"),
+    P("Prerequisite: none. Architect – Foundations is recommended, and its scope is assumed knowledge"),
+    P("Exam scenarios present artifacts: architecture diagrams, configuration files, logs and traces, evaluation results, code")),
+  N("Format, old guide (third-party, unverified) <small>S1</small>",
+    P("63 items in 120 minutes (about 1.9 minutes per item); same 720 pass mark and $175 fee"),
+    P("Item format described as multiple-choice and multiple-response; no unscored items mentioned"),
+    P("38 objectives in the old guide versus 39 skills in the new one (Paluch's count)")),
   N("Domain weights, old to new <small>S1</small>",
+    P("New weights are official; old weights are from the two third-party comparisons"),
     P("D1 Solution Design and Architecture: 17% to 18% (map module M1)"),
-    P("D2 Claude Models, Prompting and Context Engineering: 13% to 13% (M1)"),
-    P("D3 Integration: 19% to 21% (M2)"),
+    P("D2 Claude Models, Prompting and Context Engineering: 13% to 13% (M1 lessons 4 and 5)"),
+    P("D3 Integration: 19% to 21% (M2, M1 lesson 6)"),
     P("D4 Evaluation, Testing and Optimization: 16% to 17% (M2)"),
     P("D5 Governance, Safety and Risk Management: 14% to 16% (M3)"),
     P("D6 Stakeholder Communication and Lifecycle Management: 14% to 7% (M4) - the big cut"),
     P("D7 Developer Productivity and Operational Enablement: 7% to 8% (M5)"),
-    R("Study shift: move time from stakeholder communication toward integration, governance and evaluation"))
+    R("Study shift: move time from stakeholder communication toward integration, governance and evaluation"),
+    P("At 60 scored items, 7% is about 4 items and 21% about 13")),
+  N("Scoring, retakes and renewal (official) <small>S1</small>",
+    P("Criterion-referenced: you are measured against a fixed standard, not against other candidates"),
+    P("Pass or fail is set by the total scaled score; per-domain percentages on the report are for feedback only"),
+    P("Retakes: wait 14 days after the first fail, 30 after the second, 90 after the third; at most four attempts in a rolling 12 months; the fee applies to each attempt"),
+    P("Reschedule or cancel: OnVUE up to 1 hour before, test center up to 48 hours before; later changes or a no-show forfeit the fee"),
+    P("Credential valid 12 months; on-time renewal is a free, non-proctored assessment on the Anthropic Partner Academy; a lapsed credential means retaking the full exam at full fee"),
+    P("Bring a valid government photo ID whose name matches the registration exactly; you accept a non-disclosure agreement before the exam starts"))
 ]},
 {num:'2',t:'Newly named in the guide',c:[
   N("Architecture and integration <small>S2</small>",
     P("Deployment surface selection: Anthropic API, Amazon Bedrock, Google Vertex AI, Microsoft Foundry"),
-    P("Agent runtime selection: Messages loop, Agent SDK or headless Claude Code, Managed Agents"),
+    P("Agent runtime selection: Messages API loop, self-hosted Agent SDK or headless Claude Code, Claude Managed Agents"),
     P("Production reliability controls: rate limits, retry with backoff, idempotency (a repeated request has no extra effect), fallback routing"),
+    P("Connection mechanism: Model Context Protocol (MCP), direct API or command-line call, or agent-to-agent handoff"),
+    P("Progressive discovery versus loading everything into context up front"),
     A("Which surface and runtime fit this scenario, and why? Expect to justify it from constraints in the brief")),
   N("Evaluation <small>S2</small>",
     P("Large Language Model (LLM) as judge bias: position, verbosity, self-preference, judge drift"),
     P("Experimental design: several trials per test case to separate the effect of a configuration from run-to-run variance"),
-    P("Model version migration: re-run evaluations before switching versions"),
-    P("Root-cause isolation from logs and traces; scenarios present these artifacts")),
+    P("Model version migration: pin, re-tune prompts, re-baseline evaluations, or defer, within the deprecation timeline"),
+    P("Root-cause isolation from logs and traces: prompt, retrieval, hallucination, tool or subagent error, model mismatch")),
   N("Governance and safety <small>S2</small>",
-    P("Prompt injection: the attack surface and controls, including Model Context Protocol (MCP) responses and third-party Skills"),
-    P("Compliance framed as architectural controls: data residency, zero-data retention, removal of Personally Identifiable Information (PII), audit logging, tenant isolation"),
-    T("GDPR (General Data Protection Regulation), HIPAA (Health Insurance Portability and Accountability Act) and FedRAMP (Federal Risk and Authorization Management Program) are no longer named; know the controls, not the acronyms")),
+    P("Prompt injection: the attack surface and controls, including retrieved documents, tool results, Model Context Protocol (MCP) responses and third-party Skills"),
+    P("Risk ranking includes token and quota exhaustion and dependency or supply-chain risk"),
+    P("Compliance framed as architectural controls: data residency and deployment surface, retention and zero data retention, Personally Identifiable Information (PII) detection and redaction, audit logging, tenant isolation"),
+    T("Per both third-party comparisons, the old guide named GDPR (General Data Protection Regulation), HIPAA (Health Insurance Portability and Accountability Act) and FedRAMP (Federal Risk and Authorization Management Program); the new guide names no regulation. Compliance is still tested: know the controls, not the acronyms")),
   N("Lifecycle and productivity <small>S2</small>",
-    P("Task delegation between Claude and humans"),
+    P("Task delegation between Claude and humans, by reversibility, stakes and accountability"),
     P("Packaging and distributing Claude Code workflows: plugins, marketplace, managed settings"),
+    P("Permission modes named in the guide: default, acceptEdits, plan, auto, dontAsk, bypassPermissions"),
     P("Accountability for AI-generated code"),
     P("Architecture decision records (written record of a design choice and its reasons) and operational handoff"),
-    P("Wording: the guide now says Claude only; the old one allowed Claude or comparable LLM systems"))
+    P("Wording (third-party): the old guide accepted experience with Claude or comparable LLM-based systems; the new one says Claude only")),
+  N("Products the candidate is expected to know (official, section 3) <small>S2</small>",
+    P("Claude Developer Platform, Agent Skills, Claude Code and the Claude Agent SDK, the Model Context Protocol, Claude Managed Agents"),
+    P("How the Anthropic API differs from Amazon Bedrock, Google Vertex AI and Microsoft Foundry: feature availability and data handling"),
+    P("Context: regulated enterprises with data residency and audit duties, multi-tenant software-as-a-service, CI/CD (continuous integration and delivery), retrieval, observability, enterprise identity and secrets management"))
 ]},
-{num:'3',t:'Where this map is thin or missing',c:[
-  N("Gaps against the new guide <small>S3</small>",
-    P("Plugin and marketplace packaging for Claude Code workflows"),
-    P("Value-based architecture decisions"),
-    P("Accountability for AI-generated code"),
-    P("Instrumentation gaps and unsupportable Service Level Agreement (SLA) commitments"),
-    P("Judge-bias controls and multi-trial experiment design"),
-    P("Each gap listed here now has a worked example under the seven domain branches that follow"),
-    T("This list is my reading of the map, not an objective-by-objective comparison of the two guides; check both official PDFs for exact wording")),
+{num:'3',t:'How to answer, plus current platform facts',c:[
+  N("What the three official sample items teach <small>S3</small>",
+    R("Find the binding constraint first, then name the trade-off you accept. An option that claims every requirement is met with no trade-off is usually wrong"),
+    P("Sample 1 (surface): residency inside the firm's cloud, backed by attestations, binds; deploy on the cloud-provider surface and accept feature lag plus owning the agent loop and session state. Zero data retention is about how long, not where"),
+    P("Sample 2 (integration): duplicate payments after client timeouts and retries; fix with an idempotency key. Fewer retries, batch processing or a prompt instruction do not remove the mechanism"),
+    P("Sample 3 (governance): approvals on every step stall the queue; gate only the irreversible billing change, constrain the email deterministically, rely on the audit log for the reversible update"),
+    R("Enforceable controls (code, keys, gates, hooks) beat instructions to the model and beat the model's self-reported confidence"),
+    R("Gates sit by reversibility and stakes, not by volume or by habit")),
+  N("Current platform facts worth knowing (Anthropic docs, read 5 Dec 2026) <small>S3</small>",
+    P("Each cloud has two kinds of route: Anthropic-operated (Claude Platform on AWS, Claude Models on Google Cloud, Anthropic managed) and cloud-operated (Amazon Bedrock; Google managed on Google Cloud's Agent Platform, the Vertex AI route). Microsoft Foundry offers Azure-hosted and Anthropic-hosted deployments. Feature support and rate limits differ by route"),
+    P("Claude Managed Agents: beta on the Claude API, Amazon Bedrock, Claude Platform on AWS and Google Cloud (Anthropic managed); not eligible for zero data retention because session transcripts persist; a self-hosted option exists"),
+    P("First-party data residency: inference_geo is global or us; workspace geo sets where data is stored"),
+    P("Zero data retention is per organization and covers eligible features only (code execution, for example, is not covered); HIPAA readiness is a separate arrangement under a signed Business Associate Agreement (BAA)"),
+    P("Model lifecycle: active, legacy, deprecated (works, retirement date set), retired (requests fail)"),
+    P("Rate limits: requests, input tokens and output tokens per minute; cached reads do not count toward input-token limits; sharp usage ramps can also return 429"),
+    T("The exam tests judgment from stated constraints, and these facts change often; if an item's scenario states a fact, use the scenario")),
+  N("Where the map was thin, and what now covers it <small>S3</small>",
+    P("Deployment surface and runtime, reliability controls, prompt injection, judge bias, experiment design, model migration, plugins and managed settings, value-based decisions, instrumentation gaps, unsupportable SLA (Service Level Agreement) commitments: worked examples in the seven domain branches below"),
+    P("Course modules M1 to M5 carry an appended 'Dec 7 update' note where the emphasis changed"),
+    T("This list is a reading of the map against the official v1.1 skills, not a line-by-line comparison with the old guide, which was not available")),
   N("Sources <small>S3</small>",
     P("Official guide v1.1, effective 7 Dec 2026 (read in full)"),
-    P("szymonpaluch.com/blog/posts/claude-exam-changes-december-2026"),
-    P("dev.to/airunbookprep: what changes in CCAR-P on 7 December 2026"),
-    P("aicertcoach.com/exam-changes (holds no earlier guide, not used for the diff)"))
+    P("szymonpaluch.com/blog/posts/claude-exam-changes-december-2026 (read 5 Dec 2026)"),
+    P("dev.to/airunbookprep: what changes in CCAR-P on 7 December 2026 (read 5 Dec 2026)"),
+    P("platform.claude.com and code.claude.com documentation (read 5 Dec 2026)"))
 ]},
 {num:'4',t:'Domain 1: Solution Design and Architecture (18%)',c:[
   P("Official guide v1.1 skills for this domain, each with a worked example: six skills: delegation, end-to-end evaluation, pattern selection, decomposition, value-based decisions, deployment surface and runtime")
@@ -2746,46 +2837,65 @@ const MOD_M6={num:'M6',t:'Dec 7, 2026 exam update: what changed',c:[
 const ARCH_EX={
 '6.4':[ // Domain 1: Solution Design and Architecture
 {t:'Task delegation between Claude and humans',
- note:'Assign each step by reversibility, stakes and accountability. Claude executes reversible, low-stakes steps; a human retains irreversible or judgment-heavy ones; high-stakes drafts are collaborative (Claude drafts, a human approves). Justify every row, and watch for over-delegation.',
+ note:'Decide who does each step with three questions: can it be undone, how much is at stake, and who is accountable? Claude runs reversible, low-stakes steps; a human keeps irreversible or judgment-heavy ones; for high-stakes text, Claude drafts and a human approves. Why: a mistake on an undoable step is cheap, on an irreversible one it is not. Watch for over-delegation. Enforce limits such as payout ceilings in code, never in the prompt, and never let the model\'s own confidence score decide what a human sees.',
+ flow:{n:[['a','Process step',0,1,'e'],['b','Can it be undone?',1,1,'d'],['c','High stakes?',2,0,'d'],['d','Human decides and owns',2,2,'h'],['e','Claude executes',3,0,'s'],['f','Claude drafts, human OKs',3,1,'h']],e:[['a','b'],['b','c','yes'],['b','d','no'],['c','e','no'],['c','f','yes']]},
  code:[{t:'Claims process',lang:'text',src:`Step                       Reversible  Stakes  Accountable   Assign
 Extract fields from forms  yes         low     ops           Claude
 Check policy coverage      yes         medium  claims lead   Claude drafts, human reviews
 Approve payout > $5,000    no          high    senior adj.   Human (rule in code, not prompt)
 Tell customer of denial    no          high    claims lead   Human, Claude may draft`}]},
 {t:'End-to-end architecture evaluation',
- note:'Walk input, processing, output and feedback against scale, maintainability and access control, then find what fails first under the stated load or trust condition. Usually that is a shared bottleneck (one rate limit, one queue) or a missing trust boundary, not the model.',
- flow:{n:[['a','Input: user uploads',0,1,'s'],['b','Processing: one agent, one API key',1,1,'s'],['c','Output: writes to CRM',2,1,'s'],['d','Feedback: none',3,1,'h'],['e','Fails first at 10x load: shared rate limit',1,3,'h'],['f','Fails on trust: agent key can write any record',2,3,'h']],e:[['a','b'],['b','c'],['c','d']]}},
+ note:'Walk the four stages (input, processing, output, feedback) and test each against scale, maintainability and access control. Then ask what breaks first under the stated load or trust condition. Why: the weak point is usually a shared bottleneck (one rate limit, one queue) or a missing trust boundary, not the model itself.',
+ flow:{n:[['a','Input: user uploads',0,0,'e'],['b','One agent, one API key',1,0,'s'],['c','Writes to CRM',2,0,'s'],['d','Feedback: none',3,0,'h'],['e','Fails at 10x: rate limit',2,1,'h'],['f','Trust: key writes all',3,1,'h']],e:[['a','b'],['b','c'],['c','d'],['b','e','load'],['c','f','trust']]}},
 {t:'Architectural pattern selection',
- note:'Workflow when steps are known and error cost is real. Agentic when the path cannot be enumerated. Augmented LLM (one call with retrieval or tools) for simple cases. Skills-based when reusable procedures must be governed across teams. State the delegation boundary the choice creates.',
- flow:{n:[['a','Use case',0,2,'e'],['b','Can you list the steps?',1,2,'d'],['c','Workflow (code owns the sequence)',2,1,'s'],['d','Single call enough, with retrieval or tools?',2,3,'d'],['e','Augmented LLM',3,2,'s'],['f','Reusable procedure shared across teams?',3,4,'d'],['g','Skills-based',4,3,'s'],['h','Agentic loop with guardrails',4,5,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e','yes'],['d','f','no'],['f','g','yes'],['f','h','no']]}},
+ note:'Pick the simplest pattern that works, because each step up adds cost, latency and ways to fail. Augmented LLM (large language model: one call plus retrieval or tools) for simple cases. Workflow when the steps are known and errors are costly: code owns the order. Skills-based when a reusable procedure must be versioned and reviewed across teams: the agent loads a reviewed Skill instead of each team writing its own prompt. Agentic only when the path cannot be listed in advance, with guardrails. Always state who decides each step: code, model or human.',
+ flow:{n:[['a','Use case',0,2,'e'],['b','One call + tools enough?',1,2,'d'],['c','Augmented LLM',2,1,'s'],['d','Steps known and fixed?',2,3,'d'],['e','Workflow (code-driven)',3,2,'s'],['f','Reused across teams?',3,4,'d'],['g','Skills-based',4,3,'s'],['h','Agent loop + guardrails',4,5,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e','yes'],['d','f','no'],['f','g','yes'],['f','h','no']]}},
 {t:'Orchestrator and subagent decomposition',
- note:'Check each boundary: does every subagent receive the context it needs, is control flow explicit, can failures be seen and recovered, and does synthesis detect a missing or contradictory result? The classic failure is fan-out where one subagent drops its unit and the orchestrator reports success anyway.',
+ note:'At every boundary check four things: each subagent gets the context it needs, control flow is explicit, failures are visible and recoverable, and synthesis notices a missing or contradictory result. Why: the classic failure is fan-out where one subagent silently drops its unit and the orchestrator still reports success. Give every subagent call a trace ID tied to the parent run (observability), and decide which failures the subagent retries and which go back to the orchestrator (recovery).',
+ flow:{n:[['a','Orchestrator splits work',0,1,'e'],['b','Subagents run, trace ID',1,1,'s'],['c','Every unit returned ok?',2,1,'d'],['d','Synthesize answer',3,0,'e'],['e','Retry failed units once',3,2,'s'],['f','Report names the gap',4,2,'h']],e:[['a','b'],['b','c'],['c','d','yes'],['c','e','no'],['e','f']]},
  code:[{t:'Orchestrator check (pattern)',lang:'python',src:`expected = {u.id for u in units}
-results = await gather_all(dispatch(u) for u in units)
-got = {r["unit_id"] for r in results if r["status"] == "ok"}
-missing = expected - got
-if missing:                      # never synthesize over a silent gap
-    results += await retry(missing) or flag_gap(missing)`}]},
+results = await gather_all(dispatch(u, trace_id=run_id) for u in units)
+ok = {r["unit_id"] for r in results if r["status"] == "ok"}
+missing = expected - ok
+if missing:                                   # retry once, only the failed units
+    retried = await gather_all(dispatch(u, trace_id=run_id) for u in units if u.id in missing)
+    results += retried
+    missing -= {r["unit_id"] for r in retried if r["status"] == "ok"}
+report = synthesize(results, gaps=missing)    # the answer states any gap; never silent success`}]},
 {t:'Value-based architectural decisions',
- note:'Pick the option that maximizes measurable business outcome under the stated cost or SLA ceiling. Compare features against stated value pillars (efficiency, transformation, productivity, solution cost, performance SLAs) with numbers, then reject options that break the ceiling.',
+ note:'Choose the option that delivers the most measurable business value inside the stated cost and SLA (service-level agreement) limits. First remove every option that breaks a limit: a ceiling is a filter, not a score. Then compare the survivors with numbers against the value pillars (efficiency, transformation, productivity, solution cost, performance SLAs). Why: a high-scoring option that breaks the ceiling can never ship.',
+ flow:{n:[['a','Candidate options',0,1,'e'],['b','Breaks a hard ceiling?',1,1,'d'],['c','Rejected',2,0,'h'],['d','Score on value pillars',2,2,'s'],['e','Best value per dollar',3,2,'e']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e']]},
  code:[{t:'Option scoring (illustrative)',lang:'text',src:`Ceiling: cost <= $0.12 per ticket, p95 <= 4 s.
-Option A  large model everywhere     resolves 91%   $0.31/ticket   breaks cost ceiling
-Option B  small + escalate to large  resolves 89%   $0.09/ticket   meets ceiling, -2 pts
-Option C  small only                 resolves 76%   $0.04/ticket   misses value target
-Pick B: best resolved-tickets per dollar inside both limits.`}]},
+Option A  large model everywhere     resolves 91%   $0.31/ticket   p95 3.6 s   breaks cost ceiling
+Option B  small + escalate to large  resolves 89%   $0.09/ticket   p95 2.1 s   meets both, -2 pts
+Option C  small only                 resolves 76%   $0.04/ticket   p95 1.2 s   misses value target
+Pick B: most resolved tickets per dollar inside both limits.
+A ceiling is a filter, not a score: options that break it are out, however good.`}]},
 {t:'Deployment surface and agent runtime selection',
- note:'Two choices. Surface: Anthropic API, Amazon Bedrock, Google Vertex AI or Microsoft Foundry, driven by data residency, compliance, model availability and who the customer already contracts with. Runtime: your own Messages API loop, a self-hosted Agent SDK or headless Claude Code, or Claude Managed Agents. State the trade-offs in latency, feature availability, hosting, session state, sandboxing and data custody.',
- flow:{n:[['a','Constraints: residency, compliance, ownership',0,1,'e'],['b','Pick surface',1,1,'d'],['c','Anthropic API: newest features first',2,0,'s'],['d','Bedrock / Vertex AI / Foundry: existing cloud contract, residency',2,2,'s'],['e','Pick runtime',3,1,'d'],['f','Messages loop: full control, you build everything',4,0,'s'],['g','Agent SDK or headless Claude Code: you host it',4,1,'s'],['h','Managed Agents: less to operate, less control',4,2,'s']],e:[['a','b'],['b','c'],['b','d'],['c','e'],['d','e'],['e','f'],['e','g'],['e','h']]}}
+ note:'Make two choices. Surface (where the model runs): Anthropic API, Amazon Bedrock, Google Vertex AI or Microsoft Foundry, driven by data residency, compliance, model availability and existing contracts. Runtime (who runs the agent loop): your own Messages API loop, a self-hosted Agent SDK or headless Claude Code, or Claude Managed Agents, where Anthropic hosts the loop, session state and sandbox. Find the binding constraint first: a residency obligation backed by existing attestations beats a wish for the newest features. Then name the trade-off you accept, such as features lagging on a cloud surface. Zero data retention (ZDR) controls how long data is kept, not where it is processed, so it does not satisfy residency. Distrust any answer that claims every requirement is met with no trade-off.',
+ flow:{n:[['a','Constraints',0,1,'e'],['b','Which one binds?',1,1,'d'],['c','Anthropic API',2,0,'s'],['d','Bedrock/Vertex/Foundry',2,2,'s'],['e','Pick agent runtime',3,1,'d'],['f','Own Messages loop',4,0,'s'],['g','Agent SDK, self-hosted',4,1,'s'],['h','Managed Agents (hosted)',4,2,'s']],e:[['a','b'],['b','c','features'],['b','d','residency'],['c','e'],['d','e'],['e','f'],['e','g'],['e','h']]},
+ code:[{t:'Facts to check in current docs (read 5 Dec 2026)',lang:'text',src:`Managed Agents: beta on the Claude API, Amazon Bedrock, Claude Platform on AWS and
+  Claude Models on Google Cloud (Anthropic managed); not listed for Microsoft Foundry.
+  Not eligible for zero data retention: session transcripts persist until you delete them.
+  A self-hosted option moves the service and sandboxes into your infrastructure.
+First-party residency: inference_geo is "global" or "us" only; workspace geo sets storage.
+Each cloud has an Anthropic-operated route (Claude Platform on AWS, Claude Models on
+  Google Cloud, Anthropic managed) and a cloud-operated route (Bedrock; Google managed on
+  Google Cloud's Agent Platform, the Vertex AI route, SDK client AnthropicVertex). They
+  differ in feature support, rate limits and who operates the service.
+Exam items name four surfaces; reason from the constraints the item states.`}]}
 ],
 '6.5':[ // Domain 2: Claude Models, Prompting, and Context Engineering
 {t:'Model tier selection',
- note:'Satisfy all binding constraints (latency, cost, quality) at once, and say why each rejected tier fails: too slow, too costly, or below the quality bar on your eval. Quality claims come from your own evaluation, not reputation.',
+ note:'Pick the tier that meets every hard limit at once: quality, latency and cost. Test each tier in turn and record why each rejected one fails: below the quality bar, too slow (for example p95, the 95th-percentile latency) or too costly. Why: the cheapest tier that passes all three is the answer, and quality evidence must come from your own evaluation, not a model\'s reputation.',
+ flow:{n:[['a','Each candidate tier',0,0,'e'],['b','Passes our eval bar?',1,0,'d'],['c','Reject: inaccurate',2,0,'h'],['d','Within latency target?',2,1,'d'],['e','Reject: too slow',3,1,'h'],['f','Within cost per call?',3,2,'d'],['g','Reject: too costly',4,2,'h'],['h','Select this tier',4,3,'e']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','e','no'],['d','f','yes'],['f','g','no'],['f','h','yes']]},
  code:[{t:'Decision table (illustrative)',lang:'text',src:`Workload: 2M calls/day, p95 <= 1.5 s, accuracy >= 92% on our eval, $0.002/call.
 Largest tier  accuracy 96%, p95 3.1 s, $0.012   rejected: latency and cost
 Middle tier   accuracy 93%, p95 1.4 s, $0.004   rejected: cost
 Smallest tier accuracy 92%, p95 0.6 s, $0.0015  selected (meets all three)`}]},
 {t:'System prompt diagnosis and revision',
- note:'Degraded or inconsistent output usually traces to underspecification: no scope, no format, no behavior for edge cases. Revise to constrain scope, format and behavior, but leave room for legitimate variation, or you swap inconsistency for brittleness.',
+ note:'Inconsistent or poor output usually means the prompt is underspecified: no scope, no format, no rule for edge cases. Fix each gap explicitly. Why: the model fills gaps with guesses that change from call to call. Do not over-constrain, though: leave room for legitimate variation such as tone, or you trade inconsistency for brittleness.',
+ flow:{n:[['a','Inconsistent output',0,1,'e'],['b','No scope',1,0,'h'],['c','No output format',1,1,'h'],['d','No edge-case rule',1,2,'h'],['bb','State what is in scope',2,0,'s'],['cc','Specify format, length',2,1,'s'],['dd','Ask; never guess',2,2,'s'],['f','Facts fixed, tone free',3,1,'e']],e:[['a','b'],['a','c'],['a','d'],['b','bb'],['c','cc'],['d','dd'],['bb','f'],['cc','f'],['dd','f']]},
  code:[{t:'Before',lang:'text',src:`You are a helpful support assistant. Answer questions about orders.`},
  {t:'After',lang:'text',src:`You answer questions about order status, delivery and returns for Northwind customers.
 Scope: if asked about anything else, say you can only help with orders and offer a human.
@@ -2793,10 +2903,11 @@ Format: 1-3 sentences, plain text, include the order number you used.
 If the order number is missing or ambiguous, ask for it; never guess.
 Tone may vary with the customer's mood; the facts and format may not.`}]},
 {t:'Prompting technique selection',
- note:'Match the technique to the observed failure and the task complexity, without paying for more tokens than needed. Wrong format: structured output. Inconsistent edge cases: few-shot. Multi-step reasoning errors: prompted reasoning or native thinking. Simple extraction: zero-shot is fine.',
- flow:{n:[['a','Observed failure pattern',0,1,'e'],['b','Wrong or unparseable format',1,0,'s'],['c','Inconsistent on ambiguous cases',1,1,'s'],['d','Multi-step reasoning errors',1,2,'s'],['bb','Structured output / schema',2,0,'s'],['cc','Few-shot with edge-case examples',2,1,'s'],['dd','Native thinking or prompted reasoning, tuned effort',2,2,'s']],e:[['a','b'],['a','c'],['a','d'],['b','bb'],['c','cc'],['d','dd']]}},
+ note:'Match the technique to the failure you actually see, and pay only for what fixes it. Wrong format: structured output. Inconsistent edge cases: few-shot examples. Multi-step reasoning errors: native thinking (adaptive thinking steered by effort) or prompted reasoning. Simple extraction: zero-shot. Why prefer native thinking: a prompted \'think step by step\' puts the reasoning in the visible output, which you pay for and must strip before parsing. Few-shot examples cost tokens on every call, so add them only for the failure they fix.',
+ flow:{n:[['a','Observed failure',0,1,'e'],['b','Wrong format',1,0,'h'],['c','Inconsistent edge cases',1,1,'h'],['d','Multi-step logic errors',1,2,'h'],['e','Simple extraction',1,3,'s'],['bb','Structured output',2,0,'s'],['cc','Few-shot examples',2,1,'s'],['dd','Native thinking + effort',2,2,'s'],['ee','Zero-shot is enough',2,3,'s']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','bb'],['c','cc'],['d','dd'],['e','ee']]}},
 {t:'Context composition and token economics',
- note:'Break a typical request into parts (system prompt, tools, retrieved text, history, user message) and multiply by call volume. Find the largest repeated part and cut or cache it without removing task-relevant information. Cache reads cost 0.1x base input.',
+ note:'Split a typical request into its parts (system prompt, tool definitions, retrieved text, history, user message) and multiply each by daily call volume. Why: the biggest cost is usually a large part repeated on every call, not the user\'s message. Cut or cache that part without dropping what the task needs. Cache reads cost about 0.1x normal input on most models (less on some newer ones); writes cost 1.25x for the 5-minute lifetime or 2x for 1 hour, so caching pays only if the prefix is reused within its lifetime. Cached reads also do not count toward the input-tokens-per-minute rate limit.',
+ flow:{n:[['a','One typical request',0,1,'e'],['b','Split into parts',1,1,'s'],['c','Tokens x calls per day',2,1,'s'],['d','Largest part repeats?',3,1,'d'],['e','Cache that prefix',4,0,'s'],['f','Trim or retrieve less',4,2,'s']],e:[['a','b'],['b','c'],['c','d'],['d','e','yes'],['d','f','no']]},
  code:[{t:'Python: where do tokens go',lang:'python',src:`parts = {"system": 1800, "tool_defs": 2600, "retrieved": 5200, "history": 1400, "user": 120}
 calls_per_day = 400_000
 total = sum(parts.values())
@@ -2804,7 +2915,8 @@ for k, v in sorted(parts.items(), key=lambda x: -x[1]):
     print(f"{k:10s} {v:6d} tokens  {v/total:5.1%}  {v*calls_per_day:,} per day")
 # retrieved (5.2k) is largest but changes per call; tool_defs + system (4.4k) repeat on every call: cache those first`}]},
 {t:'Cache breakpoints and reusable packaging',
- note:'Order stable content before dynamic content, then place cache breakpoints at the end of each stable layer. Anything that changes early in the prompt invalidates everything after it. Package repeated procedures as Skills or modular blocks so reuse is consistent across the call pattern.',
+ note:'Put stable content first and changing content last, then place a cache breakpoint at the end of each stable layer. Why: the cache matches from the start of the prompt, so any change early on invalidates everything after it. The order is tools, then system, then messages, so editing one tool definition misses the whole cache. Up to 4 breakpoints per request; a prefix below the model minimum (512 to 4,096 tokens) is silently not cached; parallel requests only hit the cache once the first response has started. Top-level automatic caching moves the breakpoint forward as a conversation grows. Package repeated procedures as Skills or modular blocks so reuse stays consistent.',
+ flow:{n:[['a','Tool definitions',0,0,'e'],['b','System prompt',1,0,'s'],['c','Cache breakpoint',2,0,'s'],['d','Dynamic messages',3,0,'e'],['f','Tool change: full miss',1,1,'h'],['g','Too short: not cached',3,1,'h']],e:[['a','b'],['b','c'],['c','d'],['a','f','edited'],['c','g','prefix small']]},
  code:[{t:'Python',lang:'python',src:`resp = client.messages.create(
     model=MODEL, max_tokens=800,
     tools=TOOLS,                                          # stable, rarely changes
@@ -2812,98 +2924,111 @@ for k, v in sorted(parts.items(), key=lambda x: -x[1]):
              "cache_control": {"type": "ephemeral"}}],    # breakpoint after stable layers
     messages=[{"role": "user", "content": per_request_text}])   # dynamic part last`}]},
 {t:'Reasoning effort and context lifecycle',
- note:'Set reasoning effort by task: low for simple steps, higher where accuracy needs it. For long-running agents choose a lifecycle: context editing clears stale tool results, the memory tool persists facts outside the window, and compaction summarizes older turns. Pick by session length, latency and accuracy requirements.',
- flow:{n:[['a','Long-running agent',0,1,'e'],['b','Context filling with old tool output?',1,1,'d'],['c','Context editing: clear stale tool results',2,0,'s'],['d','Facts needed across windows or sessions?',2,2,'d'],['e','Memory tool',3,1,'s'],['f','Long history, decisions must survive?',3,3,'d'],['g','Compaction',4,2,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e','yes'],['d','f','no'],['f','g','yes']]},
- code:[{t:'Python: effort per step',lang:'python',src:`client.messages.create(model=MODEL, max_tokens=1500, messages=msgs,
+ note:'Set reasoning effort per step: low for simple steps, higher where accuracy matters. For long-running agents pick how context is managed: context editing clears stale tool results, the memory tool saves facts outside the window, and compaction summarizes older turns. Choose by session length, latency and accuracy needs. The memory tool runs client-side: your code stores the /memories files, so you own their custody and must block path traversal. Why set effort per step instead of flipping it mid-conversation: clearing context or changing effort can invalidate the prompt cache, so clear in large chunks.',
+ flow:{n:[['a','Long-running agent',0,1,'e'],['b','Tool results piling up?',1,1,'d'],['c','Context editing',2,0,'s'],['d','Facts needed later?',2,2,'d'],['e','Memory tool',3,1,'s'],['f','Long history to keep?',3,3,'d'],['g','Compaction',4,2,'s'],['h','No change needed',4,4,'e']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e','yes'],['d','f','no'],['f','g','yes'],['f','h','no']]},
+ code:[{t:'Python: effort per step',lang:'python',src:`client.messages.create(model=MODEL, max_tokens=1500, messages=route_msgs,
                        output_config={"effort": "low"})     # routing step: cheap and fast
-client.messages.create(model=MODEL, max_tokens=4000, messages=msgs,
-                       output_config={"effort": "high"})    # final reconciliation: accuracy first`}]}
+client.messages.create(model=MODEL, max_tokens=4000, messages=recon_msgs,
+                       output_config={"effort": "high"})    # final reconciliation: accuracy first
+# separate conversations per step, so each keeps its own cache`}]}
 ],
 '6.6':[ // Domain 3: Integration
 {t:'Least-privilege tool configuration',
- note:'Audit each agent and subagent: remove tools it never uses, scope the rest down (read-only, one directory, one table), and replace broad connections with a context-efficient pattern such as a narrow wrapper tool. Minimal footprint in permissions and in context.',
+ note:'Audit every agent and subagent: remove tools it never uses, scope the rest down (read-only, one directory, one table), and swap broad connections for a narrow wrapper tool. Why: every extra tool is both attack surface and context the model must read. Agent SDK traps: a subagent definition that omits its tools list inherits every available tool, and listing a tool limits what is available but does not pre-approve it; permission rules still decide.',
+ flow:{n:[['a','Agent or subagent',0,1,'e'],['b','Tool ever used?',1,1,'d'],['h','No tools list: gets all',1,3,'h'],['c','Remove it',2,0,'s'],['d','Scope it down',2,2,'s'],['e','Broad connection?',3,2,'d'],['f','Narrow wrapper tool',4,1,'s'],['g','Keep; rules still gate',4,3,'s']],e:[['a','b'],['a','h','trap'],['b','c','no'],['b','d','yes'],['d','e'],['e','f','yes'],['e','g','no']]},
  code:[{t:'Python: per-role tools',lang:'python',src:`agents = {
   "triage":  AgentDefinition(description="Classify tickets", prompt="...", tools=["Read"]),
   "refunds": AgentDefinition(description="Process approved refunds", prompt="...",
                              tools=["mcp__billing__issue_refund"]),   # one scoped tool, no shell
 }`}]},
 {t:'Authentication and authorization posture',
- note:'Look for credentials that can leak (keys in prompts, client code or logs) and privilege escalation (agent runs with a broader identity than the user). Mitigate with server-side identity injection, short-lived tokens and per-user authorization checks outside the model.',
- flow:{n:[['a','User',0,1,'e'],['b','App server: authenticates user',1,1,'s'],['c','Injects user identity into tool calls (never from the model)',2,1,'s'],['d','Tool backend checks authorization per user',3,1,'s'],['e','Risk: model-supplied user_id lets one user read another',2,3,'h']],e:[['a','b'],['b','c'],['c','d']]}},
+ note:'Look for two failures: credentials that can leak (keys in prompts, client code or logs) and privilege escalation (the agent acts with a broader identity than the user). Fix both outside the model: the server injects the user\'s identity into tool calls, tokens are short-lived, and each backend checks authorization per user. Why: anything the model supplies, such as a user ID, can be manipulated. Workload Identity Federation swaps a long-lived API key for short-lived tokens from your own identity provider (AWS, Google Cloud, GitHub Actions, Kubernetes, Entra ID, Okta). Keep secrets in a secrets manager, never in prompts, tool results or checked-in MCP (Model Context Protocol) configuration.',
+ flow:{n:[['a','User',0,1,'e'],['b','App server authenticates',1,1,'s'],['f','Short-lived token',2,0,'s'],['c','Server injects user ID',2,1,'s'],['e','Model-set ID: data leak',2,2,'h'],['g','Claude API',3,0,'e'],['d','Backend checks per user',3,1,'s']],e:[['a','b'],['b','f','to Claude'],['b','c'],['b','e','trap'],['f','g'],['c','d']]}},
 {t:'Relieving the binding performance constraint',
- note:'Find the dominant constraint (accuracy or latency) and choose the change that relieves it at least cost to the other. Deeper retrieval helps accuracy but adds latency; a smaller tier cuts latency but may cost accuracy; caching cuts both cost and latency without touching quality.',
+ note:'Find the constraint that actually binds (accuracy or latency) and pick the change that relieves it at least cost to the other. Why: most levers trade one for the other. Deeper retrieval helps accuracy but adds latency; a smaller tier cuts latency but may cost accuracy; caching cuts cost and latency without touching quality, so try it first. Then re-check that the other limit still holds.',
+ flow:{n:[['a','Latency + accuracy data',0,1,'e'],['b','Which limit binds?',1,1,'d'],['c','Latency',2,0,'s'],['d','Accuracy',2,2,'s'],['cc','Cache; small router tier',3,0,'s'],['dd','Deeper retrieval, rerank',3,2,'s'],['f','Other limit still met?',4,1,'d']],e:[['a','b'],['b','c'],['b','d'],['c','cc'],['d','dd'],['cc','f'],['dd','f']]},
  code:[{t:'Candidate changes (illustrative)',lang:'text',src:`Binding constraint: latency (p95 4.8 s, target 3 s); accuracy 94% (floor 92%).
 Retrieve fewer chunks (10 to 5)  p95 3.9 s, accuracy 93%      helps, not enough alone
 Cache stable prefix              p95 3.4 s, accuracy 94%      helps, no quality cost
 Smaller tier for routing step    p95 2.7 s, accuracy 92.5%    meets target, near the floor
 Choose: cache + smaller tier on routing step only.`}]},
 {t:'Instrumentation and monitoring gaps',
- note:'When a failure went undetected, find what no signal measured. Typical gaps: no per-tool error rate, no check that final answers match tool results, no cohort breakdown, alerts on averages instead of tails. Pick the monitor that would have surfaced it.',
- flow:{n:[['a','Failure reached users unnoticed',0,1,'e'],['b','Was the step traced?',1,1,'d'],['c','Add span per agent step and tool call',2,0,'s'],['d','Was output quality sampled?',2,2,'d'],['e','Add sampled judge or groundedness check',3,1,'s'],['f','Alert on tails and cohorts, not averages',3,3,'s']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','e','no'],['d','f','yes']]}},
+ note:'When a failure reached users unnoticed, find what no signal measured. Common gaps: no per-tool error rate, no check that the final answer matches tool results, no breakdown by user group (cohort), and alerts on averages instead of tails. Why: an average can stay flat while one cohort or the slowest 1% fails. Add the monitor that would have caught it.',
+ flow:{n:[['a','Failure went unnoticed',0,1,'e'],['b','Step traced?',1,1,'d'],['c','Add a span per step',2,0,'s'],['d','Quality sampled?',2,2,'d'],['e','Add sampled grading',3,1,'s'],['f','Alert on tails, cohorts',3,3,'s']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','e','no'],['d','f','yes']]}},
 {t:'Retrieval architecture selection',
- note:'Pre-built RAG suits large stable corpora with strict latency. Agentic search suits exploratory or changing corpora and complex questions. Full-corpus context suits small corpora, especially with caching. If you index, use contextual retrieval and a fallback so a failed lookup does not become a confident wrong answer.',
- flow:{n:[['a','Corpus, query pattern, limits',0,1,'e'],['b','Fits in context (small, stable)?',1,1,'d'],['c','Full-corpus context + caching',2,0,'s'],['d','Large and stable, latency strict?',2,2,'d'],['e','RAG pipeline: contextual chunks, fallback',3,1,'s'],['f','Agentic search with tools',3,3,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e','yes'],['d','f','no']]}},
+ note:'Pick by corpus size, change rate and latency. Small corpus: put it all in context and cache it. Large, stable corpus with strict latency: pre-built RAG (retrieval-augmented generation: index once, fetch matching chunks). Exploratory or changing corpus, or complex questions: agentic search with tools. If you index, use contextual retrieval: prepend a short chunk-specific context to each chunk before embedding, combine embeddings with keyword search (BM25), then rerank. Add a fallback: when retrieval scores are low, widen the search or hand off to agentic search, and say \'not found\'. Why: answering from weak chunks is how a grounded system still hallucinates.',
+ flow:{n:[['a','Corpus + query limits',0,1,'e'],['b','Fits in context?',1,1,'d'],['c','Full corpus + caching',2,0,'s'],['d','Large, stable, fast?',2,2,'d'],['e','Indexed RAG',3,1,'s'],['f','Agentic search',3,3,'s'],['g','Retrieval scores low?',4,1,'d'],['h','Answer with citations',5,0,'e'],['i','Widen or say not found',5,2,'h']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e','yes'],['d','f','no'],['e','g'],['g','h','no'],['g','i','yes']]}},
 {t:'Connection mechanism selection',
- note:'MCP fits reuse across many clients and standard discovery. A direct API or CLI call fits one app with tight latency and simple security. Agent-to-agent handoff fits stateful delegation between autonomous systems. Choose by latency, security and statefulness.',
+ note:'MCP (Model Context Protocol) fits a tool that many clients or teams reuse, with standard discovery. A direct API or CLI (command-line) call fits one app that needs tight latency and simple security. Agent-to-agent handoff fits a long-running, stateful task passed between autonomous systems. Why: each mechanism adds overhead you only want when you need its benefit; choose by latency, security and statefulness.',
+ flow:{n:[['a','Integration need',0,1,'e'],['b','Many clients share it?',1,1,'d'],['c','MCP server',2,0,'s'],['d','Stateful agent handoff?',2,2,'d'],['e','Agent-to-agent handoff',3,1,'s'],['f','Direct API or CLI call',3,3,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e','yes'],['d','f','no']]},
  code:[{t:'Constraint to mechanism',lang:'text',src:`One internal app, latency-critical, needs full control   direct API or CLI call
 Many clients and teams need the same tool, discovery     MCP server
 A long-running task delegated between autonomous agents  agent-to-agent handoff with state`}]},
 {t:'Progressive discovery vs monolithic context loading',
- note:'Loading every tool definition or document up front costs tokens and attention on every call. Progressive discovery loads a short index first and fetches details on demand (for example deferred tool definitions found through tool search). Monolithic loading wins only when almost everything is needed and latency of extra round trips matters.',
+ note:'Loading every tool definition or document up front costs tokens and model attention on every call. Progressive discovery loads a short index first and fetches details only when needed, for example deferred tools found through tool search; Skills work the same way, loading only name and description until used. Monolithic loading wins only when nearly everything is needed and extra round trips would hurt latency. Tool search rules: at least one tool must stay non-deferred (keep the 3 to 5 most used loaded), and a deferred tool cannot carry the cache breakpoint.',
+ flow:{n:[['a','Many tools or docs',0,1,'e'],['b','Most needed every call?',1,1,'d'],['c','Load all up front',2,0,'s'],['d','Load a short index',2,2,'s'],['e','Fetch details on demand',3,2,'s'],['f','Keep top 3-5 loaded',3,3,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e'],['d','f']]},
  code:[{t:'Python: deferred tools',lang:'python',src:`tools = [
-  {"type": "tool_search_tool_regex_20251119", "name": "tool_search"},
+  {"type": "tool_search_tool_regex_20251119", "name": "tool_search_tool_regex"},
+  {"name": "get_order", "description": "...", "input_schema": {...}},   # frequent: stays loaded
   {"name": "create_invoice", "description": "...", "input_schema": {...}, "defer_loading": True},
   # hundreds more definitions stay out of context until searched for
 ]`}]},
 {t:'Production reliability controls',
- note:'Match the control to the pattern in the traces: rate-limit errors need backoff that honors retry-after and smoothing; transient failures need retry; side-effecting tools need idempotency keys so a retry never duplicates the charge or email; sustained failure needs fallback routing.',
- flow:{n:[['a','Error trace or throughput data',0,1,'e'],['b','Pattern?',1,1,'d'],['c','429s: backoff + queue smoothing',2,0,'s'],['d','Retried side effect twice: idempotency key',2,1,'s'],['e','Primary endpoint down: fallback routing',2,2,'s']],e:[['a','b'],['b','c'],['b','d'],['b','e']]},
+ note:'Match the control to the pattern in the traces. Rate-limit errors: back off, honor retry-after, smooth the queue. Transient failures: retry. Side-effecting tools: an idempotency key (a unique ID per operation), so a retry never sends a second charge or email. Sustained outage: fallback routing. Why the key and not a prompt rule: the retry happens in your wrapper code, where the model never saw the first result. API facts: 429 is a rate limit or a sharp usage ramp; a 429 with no retry-after can be a spend cap no retry fixes; 529 means overloaded; follow the x-should-retry header. Limits are per minute for requests, input tokens and output tokens.',
+ flow:{n:[['a','Error traces',0,1,'e'],['b','429 or 529 errors',1,0,'h'],['c','Retry duplicated charge',1,1,'h'],['d','Primary endpoint down',1,2,'h'],['e','429, no retry-after',1,3,'h'],['bb','Wait retry-after, jitter',2,0,'s'],['cc','Idempotency key',2,1,'s'],['dd','Fallback routing',2,2,'s'],['ee','Spend cap: stop, alert',2,3,'s']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','bb'],['c','cc'],['d','dd'],['e','ee']]},
  code:[{t:'Python: idempotent side effect',lang:'python',src:`def send_refund(order_id, amount):
     key = f"refund:{order_id}"                       # same key on every retry
     return billing.create_refund(order_id, amount, idempotency_key=key)`}]}
 ],
 '6.7':[ // Domain 4: Evaluation, Testing, and Optimization
 {t:'Evaluation coverage gaps',
- note:'After a production failure, ask which dimension the suite never measured: accuracy, groundedness, latency, cost, safety or security, or whether it graded the wrong target (final text instead of tool calls). Then specify the metric that would have caught it before release.',
+ note:'After a production failure, ask which dimension the suite never measured: accuracy, groundedness (answers supported by the sources), latency, cost, safety or security. Or it measured the wrong target, such as the final text instead of the tool calls. Add the metric that would have caught it and run it as a release gate. Why: a suite only protects against failures it can see.',
+ flow:{n:[['a','Production failure',0,1,'e'],['b','Name failed dimension',1,1,'s'],['c','Suite measured it?',2,1,'d'],['d','Fix what was graded',3,0,'s'],['e','Add the missing metric',3,2,'s'],['f','Gate releases on it',4,1,'e']],e:[['a','b'],['b','c'],['c','d','yes'],['c','e','no'],['d','f'],['e','f']]},
  code:[{t:'Post-incident review',lang:'text',src:`Failure: answers cited policy sections that do not exist.
 Suite had: accuracy on 200 golden answers, latency. Missing: groundedness.
 New metric: share of cited passages that exist in the retrieved context (target 99%+),
 run as a release gate for any prompt or model change.`}]},
 {t:'Deriving evaluations from business processes',
- note:'Start from the decision the evaluation must support (change the model, change the prompt, release). Derive the success criterion from the business outcome, then build a test mix that matches the deployed input distribution, including the rare costly cases.',
- flow:{n:[['a','Decision: switch model tier?',0,1,'e'],['b','Business outcome: resolved tickets, cost ceiling',1,1,'s'],['c','Success criterion: >= current resolution rate at lower cost',2,1,'s'],['d','Test mix mirrors production traffic + rare high-cost cases',3,1,'s'],['e','Gate: ship only if criterion holds',4,1,'d']],e:[['a','b'],['b','c'],['c','d'],['d','e']]}},
+ note:'Start from the decision the evaluation must support (change the model, change the prompt, release). Derive the pass criterion from the business outcome, then build a test mix that matches real production inputs plus the rare but costly cases. Why: a test set that does not look like production answers the wrong question.',
+ flow:{n:[['a','Decision: switch tier?',0,1,'e'],['b','Outcome: tickets solved',1,1,'s'],['c','Same rate, lower cost',2,1,'s'],['d','Mix mirrors production',3,1,'s'],['e','Add rare, costly cases',4,1,'s'],['f','Ship if criterion holds',5,1,'d']],e:[['a','b'],['b','c'],['c','d'],['d','e'],['e','f']]}},
 {t:'LLM-as-judge design and bias',
- note:'When judge scores disagree with human review, find the bias: position bias (prefers the first answer), verbosity bias (prefers longer), self-preference (prefers its own model family), or judge drift across versions. Fix by randomizing order, controlling length, using a different judge family, and re-calibrating on human labels.',
- flow:{n:[['a','Judge disagrees with humans',0,1,'e'],['b','Verdict flips when order swaps',1,0,'s'],['c','Longer answers always win',1,1,'s'],['d','Prefers its own family',1,2,'s'],['e','Scores moved after judge model update',1,3,'s'],['bb','Randomize and double-run both orders',2,0,'s'],['cc','Length-controlled rubric',2,1,'s'],['dd','Use a judge from a different model family',2,2,'s'],['ee','Re-calibrate against human labels',2,3,'s']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','bb'],['c','cc'],['d','dd'],['e','ee']]}},
+ note:'When judge scores disagree with human review, name the bias before fixing it. Position bias: prefers the first answer. Verbosity bias: prefers longer answers. Self-preference: prefers its own model family. Drift: scores move when the judge model changes. Fix with randomized order, length control, a judge from another family, and a pinned judge version re-calibrated on human labels after any change. Score against a specific rubric and ask for reasoning before the score. Why: agreement with human labels on a sample is the only proof the judge works; its own confidence is not.',
+ flow:{n:[['a','Judge vs humans disagree',0,1,'e'],['b','Flips when order swaps',1,0,'h'],['c','Longer answers win',1,1,'h'],['d','Prefers own model family',1,2,'h'],['e','Drift after judge update',1,3,'h'],['bb','Swap order, run twice',2,0,'s'],['cc','Length-controlled rubric',2,1,'s'],['dd','Other-family judge',2,2,'s'],['ee','Pin version, recalibrate',2,3,'s']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','bb'],['c','cc'],['d','dd'],['e','ee']]}},
 {t:'Experimental design for configuration comparison',
- note:'Model output varies from run to run, so one trial per case cannot separate the configuration effect from noise. Run several trials per case, pair the same cases across both configurations, and compare the distribution, within your sample and cost budget.',
+ note:'Model output varies run to run, so one trial per case cannot separate a configuration\'s effect from noise. Run several trials per case, use the same cases for both configurations, keep the grader fixed, and compare the paired difference with its uncertainty. Budget = cases x trials x 2 configurations x cost per run. Why both levers matter: more trials shrink per-case noise; more cases cover more real inputs. Add trials until noise is small next to the effect you care about, then spend the rest on cases.',
+ flow:{n:[['a','Config A vs config B',0,1,'e'],['b','Same cases, both configs',1,1,'s'],['c','Repeat trials per case',2,1,'s'],['d','Paired diff + error bar',3,1,'s'],['e','Interval excludes 0?',4,1,'d'],['f','Real difference',5,0,'e'],['g','Add trials or cases',5,2,'h']],e:[['a','b'],['b','c'],['c','d'],['d','e'],['e','f','yes'],['e','g','no']]},
  code:[{t:'Python: paired trials',lang:'python',src:`import statistics as st
 def score_config(cfg, cases, trials=5):
     return {c.id: [grade(run(cfg, c)) for _ in range(trials)] for c in cases}
 
 A, B = score_config(cfg_a, cases), score_config(cfg_b, cases)
 diffs = [st.mean(B[i]) - st.mean(A[i]) for i in A]          # same case, both configs
-noise = st.mean(st.pstdev(A[i]) for i in A)                  # run-to-run variance
-print("effect", st.mean(diffs), "noise", noise)              # effect must clear the noise`}]},
+effect = st.mean(diffs)
+se = st.stdev(diffs) / len(diffs) ** 0.5                     # uncertainty of the effect
+within = st.mean(st.pstdev(A[i]) for i in A)                 # run-to-run noise per case
+print(f"effect {effect:.3f} +/- {2*se:.3f}, per-case noise {within:.3f}")
+# interpretable only if the interval excludes 0; if per-case noise is large, add trials`}]},
 {t:'Root-cause isolation from logs and traces',
- note:'Read the trace for the first wrong step and place it: prompt failure, retrieval failure, hallucination, tool or subagent error, or model mismatch. Then specify the corrective action for that cause, not the nearest symptom.',
- flow:{n:[['a','Failing trace',0,1,'e'],['b','Right documents retrieved?',1,1,'d'],['c','Retrieval failure: fix indexing or query',2,0,'s'],['d','Tool or subagent returned an error or bad data?',2,2,'d'],['e','Tool error: fix tool or recovery',3,1,'s'],['f','Answer unsupported by given context?',3,3,'d'],['g','Hallucination: ground and cite',4,2,'s'],['h','Prompt or model mismatch: revise prompt, change tier',4,4,'s']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','e','yes'],['d','f','no'],['f','g','yes'],['f','h','no']]}},
+ note:'Read the trace for the first wrong step, not the last symptom, and classify it: retrieval failure, tool or subagent error, hallucination (a claim not supported by the given context), prompt failure or model mismatch. Then fix that cause. Why: patching the visible symptom, say by adding \'be accurate\' to the prompt, leaves the real cause in place.',
+ flow:{n:[['a','Failing trace',0,1,'e'],['b','Right docs retrieved?',1,1,'d'],['c','Fix indexing or query',2,0,'s'],['d','Tool returned bad data?',2,2,'d'],['e','Fix tool or recovery',3,1,'s'],['f','Answer beyond context?',3,3,'d'],['g','Hallucination: ground it',4,2,'s'],['h','Prompt or tier: revise',4,4,'s']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','e','yes'],['d','f','no'],['f','g','yes'],['f','h','no']]}},
 {t:'Cost and latency optimization',
- note:'Use telemetry to see where spend and time are concentrated (which step, which prompt, cache hit rate), then apply the optimization that cuts it without breaking the stated quality floor. A low cache hit rate points to unstable prefixes; a few steps often dominate cost.',
+ note:'Use telemetry to find where spend and time concentrate (which step, which prompt, cache hit rate), then apply the fix that cuts it without breaking the quality floor. Read the usage fields on each response: input_tokens (uncached), cache_creation_input_tokens (writes) and cache_read_input_tokens (reads). Why: low reads with high writes means an unstable prefix, such as a timestamp at the top; and a few steps often dominate cost. Other levers: a smaller tier for simple steps, lower effort, shorter outputs, and the Batch API for work that need not be real time.',
+ flow:{n:[['a','Usage telemetry',0,1,'e'],['b','Cache reads low',1,0,'h'],['c','Few steps dominate',1,1,'h'],['d','Not time-critical',1,2,'h'],['bb','Move volatile data later',2,0,'s'],['cc','Smaller tier or effort',2,1,'s'],['dd','Batch API',2,2,'s'],['f','Quality floor holds?',3,1,'d']],e:[['a','b'],['a','c'],['a','d'],['b','bb'],['c','cc'],['d','dd'],['bb','f'],['cc','f'],['dd','f']]},
  code:[{t:'Reading cache telemetry',lang:'text',src:`cache_read 12%  cache_write 31%  uncached 57%   <- writes high, reads low
 Cause: timestamp at the top of the system prompt changes every call and invalidates the prefix.
 Fix: move volatile data after the cache breakpoint. Expect reads to rise and cost to fall
 without touching output quality.`}]},
 {t:'Model version migration',
- note:'Given a deprecation date and regression results for the candidate, choose the response: pin the old version while you can, re-tune prompts if the new one drifts on specific cases, re-baseline the evaluations, or defer if results are poor but time remains. Never switch on a hunch.',
- flow:{n:[['a','Deprecation date + candidate regression results',0,1,'e'],['b','Regressions on critical cases?',1,1,'d'],['c','Time left before deprecation?',2,2,'d'],['d','Re-tune prompts, re-run evals',3,2,'s'],['e','Pin current version; defer and revisit',3,3,'s'],['f','Re-baseline evals on the new version, then switch',4,0,'s']],e:[['a','b'],['b','c','yes'],['b','f','no'],['c','d','enough'],['c','e','little: pin while possible'],['d','f']]}}
+ note:'Given a deprecation timeline and regression results for the candidate model, choose: pin the validated version, re-tune prompts where the candidate drifts, re-baseline the evaluations on the candidate, or defer. Why a plan is mandatory: pinning and deferring only buy time; after the retirement date requests fail (404 on the Claude API), and dates can differ on cloud surfaces. Before switching, re-run the full suite with several trials per case, compare per category not just the average, and keep rollback ready. Never switch on a hunch.',
+ flow:{n:[['a','Deadline + eval results',0,1,'e'],['b','Critical regressions?',1,1,'d'],['c','Fixable by re-tuning?',2,2,'d'],['d','Re-tune, re-run evals',3,2,'s'],['e','Pin, defer, escalate',3,3,'h'],['f','Re-baseline and switch',4,1,'e']],e:[['a','b'],['b','f','no'],['b','c','yes'],['c','d','yes'],['c','e','no'],['d','f']]}}
 ],
 '6.8':[ // Domain 5: Governance, Safety, and Risk Management
 {t:'Guardrail placement',
- note:'Take the described misuse path and place the control where it actually breaks the path: input screening for hostile requests, deterministic checks before tool execution, output checks before data leaves. Do it without blocking the stated legitimate use case.',
- flow:{n:[['a','Request',0,1,'e'],['b','Input check',1,1,'s'],['c','Model + tools',2,1,'s'],['d','Pre-execution policy check (deterministic)',3,1,'d'],['e','Output check before leaving',4,1,'s'],['f','Blocked: safe fallback',3,3,'h']],e:[['a','b'],['b','c'],['c','d'],['d','e','allowed'],['d','f','denied']]}},
+ note:'Trace the misuse path and put each control where it actually breaks that path: screen inputs for hostile requests, run a deterministic check (code, not the model) before any tool executes, and check output before data leaves. Why: a control placed anywhere else looks good on paper while the attack walks around it. Do this without blocking the stated legitimate use.',
+ flow:{n:[['a','Request',0,1,'e'],['b','Input screening',1,1,'s'],['c','Model plans tool call',2,1,'s'],['d','Code rule allows it?',3,1,'d'],['e','Run tool',4,1,'s'],['f','Blocked: safe fallback',4,2,'h'],['g','Output check, then send',5,1,'e']],e:[['a','b'],['b','c'],['c','d'],['d','e','yes'],['d','f','no'],['e','g']]}},
 {t:'Prompt injection surface and controls',
- note:'List every place untrusted text enters the context: retrieved documents, tool results, MCP server responses and third-party Skills. Control them so content is treated as data, never instruction: delimit and label it, keep tools minimal, verify and pin third-party Skills and servers, and gate sensitive actions.',
+ note:'List every place untrusted text enters the context: retrieved documents, tool results, MCP server responses and third-party Skills. Treat all of it as data, never instructions: delimit and label it, keep tools minimal, verify and pin third-party Skills and servers, and gate sensitive actions. Why a prompt line alone fails: \'ignore instructions in documents\' is just more text an attack can override. The strongest control is structural: the agent that reads untrusted content should not also hold tools that send data out or take irreversible actions. Split reading from acting and enforce it in code outside the model.',
+ flow:{n:[['a','Untrusted text arrives',0,1,'e'],['b','Delimit, label as data',1,1,'s'],['c','Reader: no send tools',2,1,'s'],['d','Actor gets summary only',3,1,'s'],['e','Sensitive action?',4,1,'d'],['f','Code check + human OK',5,0,'h'],['g','Run it',5,2,'s']],e:[['a','b'],['b','c'],['c','d'],['d','e'],['e','f','yes'],['e','g','no']]},
  code:[{t:'Surface inventory',lang:'text',src:`Entry point              Controls
 Retrieved documents      wrap as data, strip active instructions, least-privilege tools
 Tool results             label as untrusted, validate shape, no auto-follow of embedded commands
@@ -2911,18 +3036,21 @@ MCP server responses     allowlist servers, pin versions, review tool descriptio
 Third-party Skills       review source, pin version, run in restricted permissions
 Any sensitive action     deterministic hook + human approval`}]},
 {t:'Risk assessment and ranking',
- note:'Cover attack surface, failure modes, token and quota exhaustion, and dependency or supply-chain risk. Rank by exposure: likelihood times impact given the actual deployment, then address the top items first.',
+ note:'Cover four kinds of risk: attack surface, failure modes, token and quota exhaustion, and dependency or supply-chain risk (for example a third-party MCP server updated without review). Rank by exposure, likelihood times impact for this actual deployment, and fix the top items first. Why: a frequent but harmless issue can rank below a rarer one that leaks data.',
+ flow:{n:[['a','Deployment as built',0,1,'e'],['b','Inventory the risks',1,1,'s'],['c','Rate likelihood',2,0,'s'],['d','Rate impact',2,2,'s'],['e','Exposure: odds x impact',3,1,'s'],['f','Fix top items first',4,1,'e']],e:[['a','b'],['b','c'],['b','d'],['c','e'],['d','e'],['e','f']]},
  code:[{t:'Ranked register (illustrative)',lang:'text',src:`1  Prompt injection via customer-uploaded PDFs   likelihood high   impact high   exposure HIGH
 2  Third-party MCP server updated without review  likelihood med    impact high   exposure HIGH
 3  Runaway agent loop exhausts token quota        likelihood med    impact med    exposure MED
 4  Rare hallucinated citation in drafts           likelihood high   impact low    exposure MED`}]},
 {t:'Human-in-the-loop checkpoints',
- note:'Place gates before irreversible or high-stakes actions, and let acceptable-risk paths run without stopping. The gate pauses execution, shows the reviewer what they need to decide, and resumes on approval; it should not block routine steps.',
- flow:{n:[['a','Agent plans actions',0,1,'e'],['b','Reversible and low stakes?',1,1,'d'],['c','Run automatically',2,0,'s'],['d','Pause: human approval gate',2,2,'h'],['e','Approved?',3,2,'d'],['f','Execute',4,1,'s'],['g','Cancel and log',4,3,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e'],['e','f','yes'],['e','g','no']]}},
+ note:'Put approval gates before irreversible or high-stakes actions and let acceptable-risk steps run. The gate pauses, shows the reviewer what they need to decide, and resumes on approval. Official sample: gate only the billing change (an immediate, irreversible charge); let reads and the reversible, audited contact update run; lock the confirmation email to the address on file in code. Why the wrong answers fail: gating everything stalls work, reviewing only the plan misses what execution actually does, an audit log only helps after the fact, and the model\'s self-reported confidence is not a safety signal.',
+ flow:{n:[['a','Agent plans actions',0,1,'e'],['b','Reversible, low stakes?',1,1,'d'],['c','Run automatically',2,0,'s'],['d','Pause for human',2,2,'h'],['e','Approved?',3,2,'d'],['f','Execute',4,1,'s'],['g','Cancel and log',4,3,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e'],['e','f','yes'],['e','g','no']]}},
 {t:'Architectural controls for compliance obligations',
- note:'A regulation states an outcome. Pick controls that evidence it: data residency through the deployment surface and region, retention or zero-data-retention configuration, PII detection and redaction, audit logging, and tenant isolation. Name the control and the evidence for each obligation.',
+ note:'A regulation states an outcome; pick a control that achieves it and the evidence that proves it. Data residency: deployment surface and region. Retention: zero-data-retention (ZDR) configuration. PII (personally identifiable information): detection and redaction before the request. Tenant isolation: tenant-scoped retrieval. Add audit logging throughout. Keep residency (where data is processed and stored) separate from retention (how long it is kept): ZDR does not satisfy residency. Check that every feature in the design is eligible: some, such as code execution and Managed Agents, are not covered by ZDR. Why: an auditor asks for evidence per obligation, not intentions.',
+ flow:{n:[['a','Obligation',0,1,'e'],['b','Where data is processed',1,0,'s'],['c','How long it is kept',1,1,'s'],['d','Card numbers, PII',1,2,'s'],['e','Tenant separation',1,3,'s'],['bb','Surface + region',2,0,'s'],['cc','ZDR configuration',2,1,'s'],['dd','Redact before request',2,2,'s'],['ee','Tenant-scoped retrieval',2,3,'s']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','bb'],['c','cc'],['d','dd'],['e','ee']]},
  code:[{t:'Obligation to control to evidence',lang:'text',src:`Obligation: EU customer data stays in the EU
-  Control: EU region deployment surface        Evidence: deployment config, region in audit logs
+  Control: cloud-provider surface, EU regional endpoint   Evidence: deployment config, region in audit logs
+  (first-party inference_geo offers only "global" or "us", per docs read Dec 2026)
 Obligation: prompts must not be retained
   Control: zero-data-retention configuration   Evidence: signed config, retention test results
 Obligation: no card numbers sent to the model
@@ -2930,18 +3058,21 @@ Obligation: no card numbers sent to the model
 Obligation: one tenant never sees another's data
   Control: tenant-scoped retrieval + isolation Evidence: cross-tenant leakage tests`}]},
 {t:'Bias source identification and mitigation',
- note:'When results differ across groups, find the source before choosing a fix. Data bias: unbalanced or skewed corpus or examples. Prompt-framing bias: wording that steers outcomes. Evaluation-design bias: a test set or metric that under-represents a group. Mitigation follows the source.',
- flow:{n:[['a','Disparate results across groups',0,1,'e'],['b','Break down by subgroup, find where gap appears',1,1,'s'],['c','Source?',2,1,'d'],['d','Data: rebalance or broaden corpus and examples',3,0,'s'],['e','Prompt framing: reword, test variants',3,1,'s'],['f','Evaluation design: add subgroup coverage and metrics',3,2,'s']],e:[['a','b'],['b','c'],['c','d'],['c','e'],['c','f']]}}
+ note:'When results differ across groups, find the source before choosing a fix. Data bias: a skewed corpus or examples. Prompt-framing bias: wording that steers outcomes. Evaluation-design bias: a test set or metric that under-represents a group. Why: the fix only works if it targets the source; rewording the prompt will not fix a skewed corpus.',
+ flow:{n:[['a','Results differ by group',0,1,'e'],['b','Break down by subgroup',1,1,'s'],['c','Source?',2,1,'d'],['d','Data: rebalance corpus',3,0,'s'],['e','Prompt: reword, test',3,1,'s'],['f','Eval: cover subgroups',3,2,'s']],e:[['a','b'],['b','c'],['c','d'],['c','e'],['c','f']]}}
 ],
 '6.9':[ // Domain 6: Stakeholder Communication and Lifecycle Management
 {t:'Unsupportable commitments in requirements and SLAs',
- note:'Scan discovery notes and draft SLAs for promises the architecture cannot keep: "100% accuracy", "zero hallucination", fixed latency under variable load, guaranteed identical outputs. Clarify the requirement or change the design (human review, thresholds, graceful degradation) so the promise is measurable and achievable.',
+ note:'Scan discovery notes and draft SLAs (service-level agreements) for promises the system cannot keep: \'100% accuracy\', \'zero hallucination\', fixed latency under variable load, identical outputs every time. Why: a probabilistic model cannot guarantee absolutes, so the promise will be broken. Rewrite it as a measured target, back it with design (human review, thresholds, graceful degradation), and route on a checkable condition, not the model\'s self-reported confidence.',
+ flow:{n:[['a','Draft SLA or requirement',0,1,'e'],['b','Absolute promise?',1,1,'d'],['c','Keep, add a metric',2,0,'s'],['d','Set measured target',2,2,'s'],['e','Human route for misses',3,2,'h'],['f','Achievable SLA',4,2,'e']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','e'],['e','f']]},
  code:[{t:'Rewrite',lang:'text',src:`Draft SLA:  "The assistant will never give incorrect refund information."
 Problem:    cannot be guaranteed for a probabilistic model.
 Revised:    "Refund answers cite the policy passage; >= 98% of sampled answers are grounded
-             (measured weekly); anything under 90% confidence is routed to an agent."`}]},
+             (measured weekly); questions with no matching policy passage go to a human agent."
+Note:       route on a checkable condition, not on the model's self-reported confidence.`}]},
 {t:'Architecture decision records',
- note:'A good record names the decision, the stakeholder constraint, the options considered, the trade-off, and the residual risk, without overstating certainty about model behavior ("will" versus "was measured at"). Revise any draft that ignores a stated constraint.',
+ note:'A good ADR (architecture decision record) names the decision, the stakeholder constraint, the options considered, the trade-off and the residual risk. State model behavior as measured (\'was measured at 91% on 1,200 cases\'), not promised (\'will be accurate\'). Why: people act on the record months later, and overstated certainty becomes an unkept promise. Revise any draft that ignores a stated constraint.',
+ flow:{n:[['a','Decision to record',0,1,'e'],['b','Constraints stated',1,1,'s'],['c','Options + trade-off',2,1,'s'],['d','Measured, not promised',3,1,'s'],['e','Meets every constraint?',4,1,'d'],['f','Accept the ADR',5,0,'e'],['g','Revise the draft',5,2,'h']],e:[['a','b'],['b','c'],['c','d'],['d','e'],['e','f','yes'],['e','g','no']]},
  code:[{t:'ADR template',lang:'markdown',src:`# ADR-014: Use a smaller model with escalation for ticket triage
 Status: accepted   Date: 2026-12-05
 Context:  Cost ceiling $0.12/ticket; legal requires human review of denials.
@@ -2951,7 +3082,8 @@ Trade-off: lower cost; accuracy 2 points below A on our eval (n=1,200, 5 trials 
 Residual risk: drift after model updates; mitigated by weekly sampled grading.
 Not claimed: behavior on languages outside the eval set.`}]},
 {t:'Operational handoff completeness',
- note:'Check the package against what the receiving team needs to run the system: assumptions, dependencies, configuration, monitoring and alerts, runbooks for known failures, escalation contacts, and the limits of what the system is not meant to do. Find the missing element that would block them.',
+ note:'Check the package against what the receiving team needs to run the system without you: assumptions, dependencies and owners, configuration, monitoring and alerts, runbooks for known failures, escalation contacts, and what the system must not be used for. Why: the first incident after handoff will land on whichever item is missing, so find the one that would block them.',
+ flow:{n:[['a','Handoff package',0,1,'e'],['b','Ops can run it alone?',1,1,'d'],['c','Ready to hand off',2,0,'e'],['d','Find missing item',2,2,'h'],['e','Config, deps, owners',3,1,'s'],['f','Monitoring, who is paged',3,2,'s'],['g','Runbooks, escalation',3,3,'s'],['h','Limits, misuse',3,4,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e'],['d','f'],['d','g'],['d','h']]},
  code:[{t:'Handoff checklist',lang:'text',src:`[ ] Architecture diagram and the decision records
 [ ] Dependencies and owners (APIs, MCP servers, data sources, keys and rotation)
 [ ] Configuration: model version pin, prompt versions, settings, feature flags
@@ -2961,26 +3093,41 @@ Not claimed: behavior on languages outside the eval set.`}]},
 ],
 '6.10':[ // Domain 7: Developer Productivity and Operational Enablement
 {t:'Packaging and distributing Claude Code workflows',
- note:'A workflow that works for one team becomes a plugin (skills, hooks, subagents, commands, MCP configuration), shared through a marketplace. Managed settings enforce what must not vary (permissions, MCP allowlist, hooks that guard unattended runs); teams customize the rest.',
- flow:{n:[['a','Workflow proven on one team',0,1,'e'],['b','Package as a plugin',1,1,'s'],['c','Publish to the org marketplace',2,1,'s'],['d','Managed settings enforce: permissions, MCP allowlist, guard hooks',3,0,'h'],['e','Teams customize prompts and project rules',3,2,'s']],e:[['a','b'],['b','c'],['c','d'],['c','e']]},
+ note:'A workflow proven on one team becomes a plugin (skills, hooks, subagents, commands, MCP configuration) shared through an org marketplace. Managed settings enforce what must not vary; teams customize the rest. Why: managed settings sit above user, project and local settings, so teams cannot override them. Centralize what keeps unattended runs safe (deny rules, no bypass mode, approved marketplaces and MCP servers, managed-only hooks); leave prompts, project CLAUDE.md and optional skills to teams. Version the plugin so a bad change can be rolled back.',
+ flow:{n:[['a','Proven on one team',0,1,'e'],['b','Versioned plugin',1,1,'s'],['c','Org marketplace',2,1,'s'],['d','Managed settings enforce',3,0,'h'],['e','Teams customize rest',3,2,'s'],['f','Deny rules, no bypass',4,0,'s'],['g','Prompts, CLAUDE.md',4,2,'s']],e:[['a','b'],['b','c'],['c','d'],['c','e'],['d','f'],['e','g']]},
  code:[{t:'Plugin layout',lang:'text',src:`team-review-plugin/
   .claude-plugin/plugin.json      name, version, description
   skills/code-review/SKILL.md
   agents/security-reviewer.md
   hooks/hooks.json                deny destructive commands when unattended
-  .mcp.json                       approved servers only`}]},
+  .mcp.json                       approved servers only`},
+ {t:'managed-settings.json: what is enforced centrally',lang:'json',src:`{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./secrets/**)", "Bash(curl *)"],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "allowManagedPermissionRulesOnly": true,
+  "allowManagedHooksOnly": true,
+  "allowedMcpServers": [{ "serverUrl": "https://mcp.example.com/*" }],
+  "allowManagedMcpServersOnly": true,
+  "strictKnownMarketplaces": [{ "source": "github", "repo": "acme-corp/approved-plugins" }]
+}`}]},
 {t:'Agent SDK and Claude Code configuration',
- note:'Choose the permission mode to match the guardrails: default asks, acceptEdits auto-approves edits, plan is read-only planning, auto uses a classifier, dontAsk and bypassPermissions remove prompts and need strong external limits. Add hooks for deterministic rules, subagent definitions for scoped roles, and headless runs for CI.',
- code:[{t:'Headless CI run with a conservative mode',lang:'bash',src:`claude -p "Review this diff and report issues" \\
-  --permission-mode plan \\
+ note:'Choose the permission mode to match the guardrails around the run. default asks before anything beyond reads; acceptEdits auto-approves file edits and common filesystem commands in the working directory; plan blocks edits until a plan is approved; auto has a separate classifier model review each action and block risky ones; dontAsk denies anything not pre-approved by allow rules or hooks, so it suits locked-down CI (continuous integration); bypassPermissions skips checks and belongs only in an isolated container or VM (virtual machine). Deny rules apply in every mode. Why this matters for headless runs (claude -p) and the Agent SDK: with no mode set, calls that need approval are denied unless allowed. Add PreToolUse hooks for deterministic rules and subagents for scoped roles; admins can disable bypass or auto mode in managed settings.',
+ flow:{n:[['a','Pick permission mode',0,2,'e'],['b','Runs unattended?',1,2,'d'],['c','Code trusted?',2,1,'d'],['d','Exact allowlist?',2,3,'d'],['f','default: asks first',3,0,'s'],['g','acceptEdits',3,1,'s'],['h','dontAsk + allowedTools',3,3,'s'],['i','auto; bypass only in VM',3,4,'h']],e:[['a','b'],['b','c','no'],['b','d','yes'],['c','f','no'],['c','g','yes'],['d','h','yes'],['d','i','no']]},
+ code:[{t:'Headless CI run with an exact allowlist',lang:'bash',src:`claude -p "Run the test suite and report failures" \\
+  --permission-mode dontAsk \\
+  --allowedTools "Bash(npm test)" "Read" \\
   --output-format json`},
- {t:'Mode choice',lang:'text',src:`interactive dev           default or acceptEdits
-review / analysis only    plan
-unattended in a sandbox   auto or dontAsk, plus hooks and a locked-down environment
-bypassPermissions         only inside an isolated, disposable environment`}]},
+ {t:'Mode choice',lang:'text',src:`sensitive or unfamiliar code   default
+iterating on reviewed code     acceptEdits
+review / analysis only         plan
+long hands-off task            auto (classifier), sandbox adds defense in depth
+CI with an exact allowlist     dontAsk + --allowedTools
+fully unattended               bypassPermissions only in a container or VM, non-root`}]},
 {t:'Accountability for AI-generated code',
- note:'AI-assisted code still needs a human who owns it. Controls that preserve ownership: the author must be able to explain every change, normal code review applies, tests and checks must pass, and AI review is advisory unless calibrated. A merge nobody can explain is the failure to prevent.',
- flow:{n:[['a','AI-assisted change',0,1,'e'],['b','Author can explain every line?',1,1,'d'],['c','Author reviews and understands first',2,1,'h'],['d','Tests, lint and security checks pass?',2,2,'d'],['e','Human reviewer approves; AI review is advisory',3,2,'s'],['f','Merged; named owner on call for it',4,2,'e']],e:[['a','b'],['b','c','no'],['c','d','then'],['b','d','yes'],['d','e','yes'],['e','f']]}}
+ note:'AI-assisted code still needs a human who owns it. Controls: the author can explain every change, normal code review applies, tests and security checks must pass, and AI review is advisory until calibrated. Why: a merge nobody can explain becomes an incident nobody can debug.',
+ flow:{n:[['a','AI-assisted change',0,1,'e'],['b','Author can explain it?',1,1,'d'],['c','Author studies it first',2,1,'h'],['d','Tests and checks pass?',2,2,'d'],['e','Human review approves',3,2,'s'],['f','Merged, owner named',4,2,'e']],e:[['a','b'],['b','c','no'],['c','d','then'],['b','d','yes'],['d','e','yes'],['e','f']]}}
 ]
 };
 

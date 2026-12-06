@@ -106,8 +106,8 @@ N('About the certification <small>p1</small>',
   P('Validates that practitioners can make informed decisions about <b>tradeoffs</b> when implementing real-world solutions with Claude'),
   N('Four core technologies tested <small>p1</small>',
     P('Claude Code'),
-    P('Claude Agent SDK'),
-    P('Claude API'),
+    P('Claude Agent Software Development Kit (SDK)'),
+    P('Claude application programming interface (API)'),
     P('Model Context Protocol (MCP)')),
   N('Where questions come from <small>p1</small>',
     P('Realistic scenarios drawn from actual customer use cases'),
@@ -127,7 +127,7 @@ N('Intended audience <small>p1-2</small>',
     N('MCP interface design <small>p1</small>',
       P('Designing MCP tool and resource interfaces for backend system integration')),
     N('Structured output prompting <small>p2</small>',
-      P('Reliable structured output using JSON schemas, few-shot examples and extraction patterns')),
+      P('Reliable structured output using JavaScript Object Notation (JSON) schemas, few-shot examples and extraction patterns')),
     N('Context window management <small>p2</small>',
       P('Across long documents, multi-turn conversations and multi-agent handoffs')),
     N('Continuous integration and deployment <small>p2</small>',
@@ -210,7 +210,7 @@ N('Registration and scheduling <small>p36</small>',
     P('Click Register, confirm your exam and exam profile, then select Continue to Pearson'),
     P('At Pearson choose online proctoring or a test center, pick a date and time, complete checkout. Price reflects any partner discount'),
     P('If already registered, use Go to my Pearson account to schedule, take the exam, or view results and receipts'),
-    P('The guide numbers 6 items. The text shows 5 step lines, the 6th is likely the cancel and reschedule rule below <i>(extraction uncertainty)</i>')),
+    P('The guide numbers 6 items. The sixth holds the cancel, reschedule and refund rules below')),
   N('Cancel and reschedule deadlines',
     P('OnVUE (online proctored) exams, up to <b>1 hour</b> before the appointment'),
     P('Test center exams, up to <b>48 hours</b> before'),
@@ -285,7 +285,7 @@ N('Technologies and concepts that may appear <small>p39-40</small>',
     P('Tool descriptions, tool distribution, <code>.mcp.json</code> configuration, environment variable expansion')),
   N('Claude Code <small>p39</small>',
     P('CLAUDE.md configuration hierarchy (user, project, directory)'),
-    P('<code>.claude/rules/</code> with YAML frontmatter path-scoping, <code>.claude/commands/</code> for slash commands'),
+    P('<code>.claude/rules/</code> with YAML Ain\'t Markup Language (YAML) frontmatter path-scoping, <code>.claude/commands/</code> for slash commands'),
     P('<code>.claude/skills/</code> with SKILL.md frontmatter (<code>context: fork</code>, <code>allowed-tools</code>, <code>argument-hint</code>)'),
     P('Plan mode, direct execution, <code>/memory</code>, <code>/compact</code>, <code>--resume</code>, <code>fork_session</code>, Explore subagent')),
   N('Claude Code command line interface <small>p40</small>',
@@ -379,7 +379,10 @@ N('Agentic loops for autonomous task execution <small>p5</small>',
     P('Tool results are appended to conversation history so the model can reason about the next action'),
     N('Model-driven decisions versus pre-configured flow',
       P('Model-driven means Claude reasons about which tool to call next based on context'),
-      P('The contrast is pre-configured decision trees or fixed tool sequences'))),
+      P('The contrast is pre-configured decision trees or fixed tool sequences')),
+    P('Mechanics from the Claude application programming interface (API) docs: each <code>tool_result</code> carries the matching <code>tool_use_id</code>, all results go back together in the next user message before any text, and a failed tool is still reported, with <code>is_error</code> set to true'),
+    P('Beyond the guide: other <code>stop_reason</code> values are <code>max_tokens</code> (raise <code>max_tokens</code> or continue; a cut-off <code>tool_use</code> block must not be executed), <code>stop_sequence</code>, <code>pause_turn</code> (server tools only; send the assistant content back to continue), <code>refusal</code>, and <code>model_context_window_exceeded</code> (treat as truncated). Handle each explicitly'),
+    R('A hard iteration limit is fine as a safety backstop, never as the primary stop signal')),
   N('Skills',
     R('Continue the loop when <code>stop_reason</code> is <code>tool_use</code>, terminate when it is <code>end_turn</code>'),
     R('Add tool results to the conversation context between iterations so the model can use the new information')),
@@ -422,7 +425,9 @@ N('Subagent invocation, context passing and spawning <small>p6-7</small>',
   N('Knowledge',
     N('The Task tool',
       P('It is the mechanism for spawning subagents'),
-      R('<code>allowedTools</code> must include Task for a coordinator to invoke subagents')),
+      R('<code>allowedTools</code> must include Task for a coordinator to invoke subagents'),
+      P('Naming note: current Agent Software Development Kit (SDK) docs call this tool <b>Agent</b> (put <code>"Agent"</code> in <code>allowedTools</code>); the guide and older versions say Task. Same mechanism, so answer exam questions with Task'),
+      P('Beyond the guide: in current Agent SDK docs <code>allowedTools</code> pre-approves tools (no permission prompt) and does not restrict the tool list. Restrict with the <code>tools</code> field of an AgentDefinition or with <code>disallowedTools</code>. On the exam, answer "allowedTools must include Task"')),
     R('Provide subagent context explicitly in the prompt, subagents do not inherit parent context or share memory between invocations'),
     N('AgentDefinition configuration',
       P('Descriptions for each subagent type'),
@@ -470,12 +475,12 @@ N('Multi-step workflows with enforcement and handoff patterns <small>p7</small>'
 N('Agent SDK hooks for tool call interception and data normalization <small>p7-8</small>',
   N('Knowledge',
     P('Hook patterns such as PostToolUse intercept tool results and transform them before the model processes them'),
-    P('Other hook patterns intercept outgoing tool calls to enforce compliance rules, for example blocking refunds above a threshold'),
+    P('Other hook patterns, PreToolUse in the Agent SDK, intercept outgoing tool calls to enforce compliance rules, for example denying refunds above a threshold. When several hooks disagree, deny wins'),
     P('Hooks give deterministic guarantees, prompt instructions give only probabilistic compliance')),
   N('Skills',
     N('Normalize data with PostToolUse hooks',
-      P('Different MCP tools return heterogeneous formats'),
-      P('Examples are Unix timestamps, ISO 8601 and numeric status codes'),
+      P('Different Model Context Protocol (MCP) tools return heterogeneous formats'),
+      P('Examples are Unix timestamps, ISO 8601 (International Organization for Standardization date format) and numeric status codes'),
       R('Normalize them in the hook before the agent processes them')),
     N('Block policy-violating calls <small>p8</small>',
       R('Use a tool call interception hook to block the action'),
@@ -512,7 +517,8 @@ N('Session state, resumption and forking <small>p8-9</small>',
     P('<code>fork_session</code> creates independent branches from a shared analysis baseline to explore divergent approaches'),
     R('Tell the agent about changes to previously analyzed files when resuming after code modifications'),
     R('Starting a new session with a structured summary is more reliable than resuming with stale tool results'),
-    T('Resuming a session whose tool results are stale')),
+    T('Resuming a session whose tool results are stale'),
+    P('Syntax from the docs: <code>claude -n &lt;name&gt;</code> names a session, <code>claude --resume &lt;name or ID&gt;</code> continues it, adding <code>--fork-session</code> branches into a new session ID. In the Agent SDK, <code>resume=session_id</code> plus <code>fork_session=True</code>')),
   N('Skills <small>p9</small>',
     R('Use <code>--resume</code> with session names to continue named investigation sessions across work sessions'),
     N('Parallel exploration with <code>fork_session</code>',
@@ -557,7 +563,7 @@ const F_D2={t:'Tool design and MCP integration',c:[
     A('Should this generic tool be renamed or split into purpose-specific tools with clear contracts?')),
   N('Structured error responses for MCP tools <small>p10</small>',
     N('Knowledge <small>p10</small>',
-      P('MCP uses the <code>isError</code> flag pattern to communicate tool failures back to the agent'),
+      P('Model Context Protocol (MCP) uses the <code>isError</code> flag pattern to communicate tool failures back to the agent'),
       N('Four error kinds <small>p10</small>',
         P('Transient errors, such as timeouts or service unavailability'),
         P('Validation errors, invalid input'),
@@ -566,12 +572,14 @@ const F_D2={t:'Tool design and MCP integration',c:[
       T('Uniform generic errors such as Operation failed stop the agent from making appropriate recovery decisions'),
       N('Retryable versus non-retryable <small>p10</small>',
         P('Errors differ in whether retrying can help'),
-        R('Return structured metadata so the agent does not waste retry attempts'))),
+        R('Return structured metadata so the agent does not waste retry attempts')),
+      P('MCP returns a tool failure inside the tool result with <code>isError</code> true, so the model sees it and can react. The raw Claude application programming interface (API) equivalent is a <code>tool_result</code> block with <code>is_error</code> true')),
     N('Skills <small>p10</small>',
       N('Structured error metadata <small>p10</small>',
         P('<code>errorCategory</code> with values transient, validation or permission'),
         P('<code>isRetryable</code> boolean'),
-        P('A human-readable description')),
+        P('A human-readable description'),
+        P('The guide lists errorCategory values transient, validation and permission, and describes business-rule violations separately with a retriable false flag. A "business" category value (as in the worked example) is a reasonable extension. isRetryable and retriable name the same idea')),
       R('For business rule violations, include a <code>retriable</code> false flag and a customer-friendly explanation so the agent can communicate appropriately'),
       N('Local recovery in subagents <small>p10</small>',
         R('Recover from transient failures locally inside the subagent'),
@@ -613,7 +621,8 @@ const F_D2={t:'Tool design and MCP integration',c:[
     N('Knowledge <small>p11</small>',
       N('Server scoping <small>p11</small>',
         P('Project level, <code>.mcp.json</code>, for shared team tooling'),
-        P('User level, <code>.claude.json</code> in the home directory, for personal or experimental servers')),
+        P('User level, <code>.claude.json</code> in the home directory, for personal or experimental servers'),
+        P('Beyond the guide: <code>claude mcp add</code> defaults to a third, <b>local</b> scope (only you, only this project, also kept in the home-directory <code>.claude.json</code>). Pass <code>--scope project</code> or <code>--scope user</code> to choose')),
       P('Environment variable expansion in <code>.mcp.json</code> (guide example a GITHUB_TOKEN variable) manages credentials without committing secrets'),
       P('Tools from all configured MCP servers are discovered at connection time and are available to the agent simultaneously'),
       N('MCP resources <small>p11</small>',
@@ -691,8 +700,14 @@ N('Custom slash commands and skills <small>p13</small>',
     N('Skills and their frontmatter',
       P('Skills live in <code>.claude/skills/</code> with a SKILL.md file'),
       P('SKILL.md frontmatter supports <code>context</code> (value <code>fork</code>), <code>allowed-tools</code> and <code>argument-hint</code>'),
-      P('<code>context</code> set to <code>fork</code> runs the skill in an isolated sub-agent context, so its output does not pollute the main conversation')),
-    P('Personal customization means creating personal variants in the home-directory <code>.claude/skills/</code> with different names, so teammates are not affected')),
+      P('<code>context</code> set to <code>fork</code> runs the skill in an isolated sub-agent context, so its output does not pollute the main conversation'),
+      P('Wording gap: the guide says <code>allowed-tools</code> restricts the tools a skill may use. Current docs describe it as pre-approving the listed tools (no permission prompt) while other tools stay under normal permissions, with a separate <code>disallowed-tools</code> field to remove tools. On the exam, follow the guide'),
+      P('Current docs: custom commands have been merged into skills. <code>.claude/commands/</code> files keep working, and a skill in <code>.claude/skills/&lt;name&gt;/SKILL.md</code> is invoked as <code>/&lt;name&gt;</code>')),
+    P('Personal customization means creating personal variants in the home-directory <code>.claude/skills/</code> with different names, so teammates are not affected'),
+    N('Three different forks, do not mix them up',
+      P('<code>context: fork</code> in SKILL.md runs the skill in a fresh subagent that does NOT see your conversation history. Purpose: isolation of verbose output'),
+      P('<code>fork_session</code> (Agent Software Development Kit, SDK) and <code>--fork-session</code> (command line interface) copy the whole session into a new session ID. Purpose: two approaches from one shared baseline'),
+      P('Beyond the guide: Claude Code also has fork subagents that inherit the parent conversation. On the exam, subagents do not inherit context unless you pass it in the prompt'))),
   N('Skills',
     P('Create project-scoped slash commands in <code>.claude/commands/</code> for team-wide availability through version control'),
     N('Use fork context to isolate skills that would flood the main session',
@@ -713,9 +728,10 @@ N('Custom slash commands and skills <small>p13</small>',
 
 N('Path-specific rules for conditional convention loading <small>p13-14</small>',
   N('Knowledge <small>p14</small>',
-    P('<code>.claude/rules/</code> files can carry YAML frontmatter with a <code>paths</code> field of glob patterns for conditional activation'),
+    P('<code>.claude/rules/</code> files can carry YAML Ain\'t Markup Language (YAML) frontmatter with a <code>paths</code> field of glob patterns for conditional activation'),
     P('Path-scoped rules load only when editing matching files, which cuts irrelevant context and token usage'),
-    P('Glob rules beat directory-level CLAUDE.md files for conventions spanning many directories, for example test files spread through the codebase')),
+    P('Glob rules beat directory-level CLAUDE.md files for conventions spanning many directories, for example test files spread through the codebase'),
+    P('Beyond the guide: current docs load a path-scoped rule when Claude reads, writes or edits a matching file, not only when editing')),
   N('Skills <small>p14</small>',
     P('Create rules files with path scoping such as <code>terraform/**/*</code> so they load only when editing matching files'),
     P('Use glob patterns to apply conventions by file type regardless of directory, for example <code>**/*.test.tsx</code> for all test files'),
@@ -734,7 +750,8 @@ N('Plan mode versus direct execution <small>p14-15</small>',
       P('Multi-file modifications')),
     P('Direct execution fits simple, well-scoped changes, for example adding a single validation check to one function'),
     P('Plan mode allows safe codebase exploration and design before committing to changes, preventing costly rework'),
-    P('The Explore subagent isolates verbose discovery output and returns summaries, preserving main conversation context')),
+    P('The Explore subagent isolates verbose discovery output and returns summaries, preserving main conversation context'),
+    P('Beyond the guide: the built-in Explore subagent is read-only (search and understand without changes) and starts without your CLAUDE.md files')),
   N('Skills <small>p14-15</small>',
     N('Select plan mode for tasks with architectural implications',
       P('Microservice restructuring'),
@@ -791,7 +808,7 @@ N('Claude Code in continuous integration and deployment pipelines <small>p15-16<
   T('Re-reviewing after new commits without prior findings in context, which produces duplicate pull request comments <small>p16</small>'),
   T('Generating tests without the existing test files or documented standards, giving duplicate or low-value tests <small>p16</small>'),
   A('Will anything in this pipeline wait for interactive input?'),
-  A('Does a downstream step need to parse the output, so it should be JSON against a schema?'),
+  A('Does a downstream step need to parse the output, so it should be JavaScript Object Notation (JSON) against a schema?'),
   A('Is the reviewer independent of the session that generated the change?'),
   A('What does Claude already know here, such as prior findings, existing tests and CLAUDE.md standards?'))
 ]};
@@ -831,19 +848,22 @@ N("Few-shot prompting for output consistency and quality <small>p16-17</small>",
       R("Add examples of correct extraction from varied formats to fix empty or null extraction of required fields"))),
   N("Traps",
     T("Adding ever more detailed instructions when output stays inconsistent; the guide names few-shot examples as the fix <small>p17</small>"),
-    T("Examples that show only the chosen action without the reasoning against plausible alternatives (worked inference from the 2 to 4 examples skill) <small>p17</small>")),
+    T("Examples that show only the chosen action without the reasoning against plausible alternatives (worked inference from the 2 to 4 examples skill) <small>p17</small>"),
+    T("Confusing two null problems. Information absent from the source and the model invents a value: make the field optional (nullable). Information present but in an unusual layout and the model returns null: add few-shot examples of varied structures <small>p17-18</small>")),
   A("Are detailed instructions already in place and output still inconsistent? Then add examples"),
   A("Do my examples cover the ambiguous cases and show why the alternative was rejected?"),
   A("Are required fields coming back empty or null on unusual document formats?")),
 N("Structured output with tool use and JSON schemas <small>p17-18</small>",
   N("Knowledge",
-    P("Tool use with JSON schemas is the most reliable approach for guaranteed schema-compliant output, eliminating JSON syntax errors"),
+    P("Tool use with JavaScript Object Notation (JSON) schemas is the most reliable approach for guaranteed schema-compliant output, eliminating JSON syntax errors"),
     N("<code>tool_choice</code> modes",
       P("<code>auto</code>, the model may return text instead of calling a tool"),
       P("<code>any</code>, the model must call a tool but can choose which"),
       P("Forced selection, the model must call one specific named tool")),
     P("Strict schemas remove syntax errors but not semantic errors, for example line items that do not sum to the total, or values in the wrong fields"),
-    P("Schema design covers required versus optional fields, and enum fields with an other value plus a detail string for extensible categories")),
+    P("Schema design covers required versus optional fields, and enum fields with an other value plus a detail string for extensible categories"),
+    P("A fourth <code>tool_choice</code> value, <code>none</code>, forbids tool calls. With <code>any</code> or a forced tool the response starts directly with the tool call, with no text first"),
+    P("Beyond the guide: current docs say manual extended thinking and some newer models reject <code>any</code> and forced <code>tool_choice</code>. There you use <code>auto</code> with <code>strict: true</code> tools, or JSON structured outputs. On the exam, follow the guide")),
   N("Skills",
     R("Define extraction tools with JSON schemas as input parameters and read the structured data from the <code>tool_use</code> response"),
     R("Set <code>tool_choice</code> to <code>any</code> when several extraction schemas exist and the document type is unknown"),
@@ -881,10 +901,13 @@ N("Validation, retry and feedback loops for extraction quality <small>p18</small
   A("Am I recording which pattern triggered each finding so dismissals can be analyzed?")),
 N("Efficient batch processing strategies <small>p19</small>",
   N("Knowledge",
-    N("Message Batches API",
+    N("Message Batches API (application programming interface)",
       P("50 percent cost savings"),
       P("Up to a 24-hour processing window"),
-      P("No guaranteed latency SLA (service level agreement)")),
+      P("No guaranteed latency SLA (service level agreement)"),
+      P("From the docs: most batches finish within an hour, but only the 24-hour limit is promised. Unfinished requests expire"),
+      P("Results can come back in any order, so match each one by <code>custom_id</code>. Result types are succeeded, errored, canceled and expired"),
+      P("Poll the batch until <code>processing_status</code> is ended, then read the results")),
     P("Fits non-blocking, latency-tolerant work such as overnight reports, weekly audits and nightly test generation"),
     P("Does not fit blocking workflows such as pre-merge checks"),
     P("Does not support multi-turn tool calling inside one request; it cannot execute tools mid-request and return results"),
@@ -893,7 +916,11 @@ N("Efficient batch processing strategies <small>p19</small>",
     R("Match the API to latency needs, synchronous API for blocking pre-merge checks, batch API for overnight or weekly analysis"),
     R("Calculate submission frequency from the SLA, for example submit in 4-hour windows to guarantee a 30-hour SLA when batches take up to 24 hours"),
     R("On failures, resubmit only the failed documents, identified by <code>custom_id</code>, with fixes such as chunking documents that exceeded context limits"),
-    R("Refine the prompt on a sample set before batch-processing large volumes, to raise first-pass success and cut resubmission costs")),
+    R("Refine the prompt on a sample set before batch-processing large volumes, to raise first-pass success and cut resubmission costs"),
+    N("Worked arithmetic for submission frequency",
+      P("Worst case for one document = time it waits for the next submission + up to 24 hours of batch processing"),
+      P("30-hour service level agreement (SLA): wait must be at most 6 hours, so 4-hour windows give 4 + 24 = 28 hours with 2 hours of margin"),
+      R("Submission interval must be shorter than SLA minus 24 hours, with margin for resubmitting failures"))),
   N("Traps",
     T("Putting a blocking pre-merge check on the batch API; there is no latency guarantee <small>p19</small>"),
     T("Designing a batch job that needs tools executed mid-request <small>p19</small>"),
@@ -936,7 +963,7 @@ N('Preserve critical information across long conversations <small>p20</small>',
       P('Example, an order lookup returns more than 40 fields when only 5 are relevant'),
       T('Letting verbose tool output pile up in context untrimmed <small>p20</small>')),
     N('Complete conversation history',
-      P('Pass the complete conversation history in subsequent API requests to keep the conversation coherent'))),
+      P('Pass the complete conversation history in subsequent application programming interface (API) requests to keep the conversation coherent'))),
   N('Skills <small>p20</small>',
     N('Persistent case facts block',
       R('Extract transactional facts (amounts, dates, order numbers, statuses) into a case facts block included in each prompt'),
@@ -1032,7 +1059,8 @@ N('Human review workflows and confidence calibration <small>p22 to p23</small>',
     T('Aggregate accuracy such as 97 percent overall can mask poor performance on specific document types or fields <small>p23</small>'),
     P('Stratified random sampling measures error rates in high-confidence extractions and detects novel error patterns'),
     P('Field-level confidence scores, calibrated with labeled validation sets, route review attention'),
-    R('Validate accuracy by document type and field segment before automating high-confidence extractions <small>p23</small>')),
+    R('Validate accuracy by document type and field segment before automating high-confidence extractions <small>p23</small>'),
+    P('Stratified random sampling means splitting the output into groups (strata), for example by document type and field, then drawing a random sample inside each group, so small or rare segments are always checked. Simple random sampling of everything can miss them entirely')),
   N('Skills <small>p23</small>',
     R('Run stratified random sampling of high-confidence extractions for ongoing error-rate measurement and novel pattern detection <small>p23</small>'),
     R('Analyze accuracy by document type and field to confirm consistent performance in every segment before reducing human review <small>p23</small>'),
@@ -1075,23 +1103,23 @@ N('Information provenance and uncertainty in multi-source synthesis <small>p23 t
 
 const F_PREP={t:'Preparation and exercises',c:[
 N('How to prepare <small>p24-25</small>',
-  N('Build an agent with the Claude Agent SDK <small>p24</small>',
+  N('Build an agent with the Claude Agent Software Development Kit (SDK) <small>p24</small>',
     R('Implement a complete agentic loop with tool calling, error handling and session management'),
     R('Practice spawning subagents and passing context between them')),
   N('Configure Claude Code for a real project <small>p24</small>',
     R('Set up <code>CLAUDE.md</code> with a configuration hierarchy'),
     R('Create path-specific rules in <code>.claude/rules/</code>'),
     R('Build custom skills with frontmatter options such as <code>context: fork</code> and <code>allowed-tools</code>'),
-    R('Integrate at least one MCP server')),
+    R('Integrate at least one Model Context Protocol (MCP) server')),
   N('Design and test MCP tools <small>p24</small>',
     R('Write tool descriptions that clearly differentiate similar tools'),
     R('Implement structured error responses with error categories and retryable flags'),
     R('Test tool selection reliability with ambiguous requests')),
   N('Build a structured data extraction pipeline <small>p24</small>',
-    R('Use <code>tool_use</code> with JSON schemas'),
+    R('Use <code>tool_use</code> with JavaScript Object Notation (JSON) schemas'),
     R('Implement validation-retry loops'),
     R('Design schemas with optional and nullable fields'),
-    R('Practice batch processing with the Message Batches API')),
+    R('Practice batch processing with the Message Batches application programming interface (API)')),
   N('Practice prompt engineering techniques <small>p24</small>',
     R('Write few-shot examples for ambiguous scenarios'),
     R('Define explicit review criteria to reduce false positives'),
@@ -1138,7 +1166,7 @@ N('Exercise 2, Claude Code for a team development workflow <small>p26</small>',
     R('Create a project-level <code>CLAUDE.md</code> with universal coding standards and testing conventions'),
     R('Verify that project-level instructions are consistently applied across all team members')),
   N('Path-specific rules <small>p26</small>',
-    R('Create <code>.claude/rules/</code> files with YAML frontmatter glob patterns for different code areas'),
+    R('Create <code>.claude/rules/</code> files with YAML Ain\'t Markup Language (YAML) frontmatter glob patterns for different code areas'),
     P('Example, <code>paths: ["src/api/**/*"]</code> for API conventions'),
     P('Example, <code>paths: ["**/*.test.*"]</code> for testing conventions'),
     R('Test that rules load only when editing matching files')),
@@ -1284,9 +1312,9 @@ N('Code Generation with Claude Code scenario <small>p30-31</small>',
     T('D. Start direct, switch to plan mode only if complexity appears. Ignores that the complexity is already stated in the requirements'),
     P('Principle tested. Choosing plan mode versus direct execution by task complexity')),
   N('Path-based convention rules <small>p31</small>',
-    P('Situation. Different conventions for React components, API handlers, and database models. Test files sit next to their code across the codebase but must share one convention'),
+    P('Situation. Different conventions for React components, application programming interface (API) handlers, and database models. Test files sit next to their code across the codebase but must share one convention'),
     P('Asks for the most maintainable way to make Claude apply the right conventions automatically'),
-    R('Correct (A). Rule files in <code>.claude/rules/</code> with YAML frontmatter glob patterns that apply conventions by file path'),
+    R('Correct (A). Rule files in <code>.claude/rules/</code> with YAML Ain\'t Markup Language (YAML) frontmatter glob patterns that apply conventions by file path'),
     N('Why A is correct',
       P('Glob patterns (for example one matching every .test.tsx file) apply conventions by file path regardless of directory'),
       P('Essential for test files spread throughout the codebase')),
@@ -1363,7 +1391,15 @@ N('Claude Code for Continuous Integration scenario <small>p34-35</small>',
     T('B. Make developers split PRs into 3-4 file submissions. Shifts burden to developers without improving the system'),
     T('C. Higher-tier model with a larger context window. Larger context windows do not solve attention quality issues'),
     T('D. Three full-PR passes, flag only issues in two of three. Suppresses real bugs that may only be caught intermittently'),
-    P('Principle tested. Decomposing large reviews to avoid attention dilution')))
+    P('Principle tested. Decomposing large reviews to avoid attention dilution'))),
+N('How to eliminate distractors, patterns across all 12 samples',
+  R('If a wrong action costs money, breaks safety or must follow a fixed order, pick deterministic code (hook, prerequisite gate). Prompts and few-shot examples are probabilistic (Sample 1)'),
+  R('If the root cause is unclear guidance (thin tool descriptions, vague escalation criteria), pick the cheapest fix that targets that cause: better descriptions or explicit criteria with few-shot examples (Samples 2 and 3)'),
+  T('Over-engineering as a first step: trained classifiers, keyword routing layers, merged tools, timeout fallbacks (Samples 2, 3, 11)'),
+  T('Unreliable signals: self-reported confidence for escalation, sentiment, consensus voting across runs (Samples 3, 12)'),
+  T('Answers that blame a component working correctly within its scope, or that invent flags and files (CLAUDE_HEADLESS, --batch, .claude/config.json) (Samples 4, 7, 10)'),
+  T('Answers that hide failure (empty result marked success) or kill the whole workflow (Sample 8)'),
+  A('Is the problem ordering or compliance (code), or unclear guidance (prompt)? Is this the first step, or a later one?'))
 ]};
 
 const F_C1={t:'AI Fluency framework and foundations',c:[
@@ -1879,7 +1915,7 @@ N("How you'll work with Claude on your desktop <small>L4</small>",
       T("A scheduled task that needs files on your computer runs locally, only while the app is open"),
       P("<b>Subagents</b>. Background workers in parallel, each with its own context, return one deliverable"),
       P("<b>Projects</b>. Group related tasks with their own files, instructions and memory"),
-      P("<b>Browser use</b> via Claude in Chrome, such as competitor pricing across ten sites or pages with no API"),
+      P("<b>Browser use</b> via Claude in Chrome, such as competitor pricing across ten sites or pages with no application programming interface (API)"),
       P("<b>Computer use</b> when no connector exists. Asks permission per app, has a blocklist. Research preview on Pro and Max"),
       P("<b>Plugins</b>. Bundles of skills, connectors and agents for a role (sales, finance, legal). Under Customize, then Plugins")),
     P("Cowork is available on Pro, Max, Team and Enterprise")),
@@ -2294,7 +2330,7 @@ N("Steering long sessions <small>L1</small>",
     P("Compact summarizes the conversation, uses that summary as the new context and deletes the old messages, freeing the context window so Claude can keep going"),
     T("Something important can get dropped in the summary and Claude drifts off course"),
     R("Do not run <code>/compact</code> on its own. Add instructions after the command to tell Claude how to summarize"),
-    P("Example, after finishing debugging and caring only about API changes, <code>/compact Focus on the --version flag implementation</code>"),
+    P("Example, after finishing debugging and caring only about application programming interface (API) changes, <code>/compact Focus on the --version flag implementation</code>"),
     P("Anything written after the command shapes what the summary keeps, your steering wheel for context")),
   N("Rewind",
     P("When Claude heads down the wrong path, rewind takes you to your last checkpoint instead of prompting your way back out"),
@@ -2316,7 +2352,7 @@ N("Steering long sessions <small>L1</small>",
       T("The evaluator only reads the transcript, so the condition must be checkable from output Claude actually produces, like the results of a test run")),
     N("Loop",
       P("Loop runs a prompt on an interval between turns, either fixed or self-paced"),
-      P("Use it to poll something external, like a CI run or a deploy, and act when the state changes"),
+      P("Use it to poll something external, like a continuous integration (CI) run or a deploy, and act when the state changes"),
       P("Stop a self-paced loop while it waits for its next run by pressing escape"),
       P("A fixed-interval loop keeps running until you ask Claude to cancel it or seven days pass"))),
   N("Run parallel work with worktrees",
@@ -2352,7 +2388,8 @@ N("A CLAUDE.md that Claude follows <small>L2</small>",
     P("User, your personal preferences that follow you across every project on your machine"),
     P("Project, the file shared with your team and checked into the repo"),
     P("Local, ignored by git, your personal notes for this one repository only"),
-    P("Local example, architectural decisions for a refactor on your own branch that should not affect the whole team through the shared project file")),
+    P("Local example, architectural decisions for a refactor on your own branch that should not affect the whole team through the shared project file"),
+    P("The exam guide counts three levels, user, project and directory. Managed policy and CLAUDE.local.md are extra docs locations. Directory-level (subdirectory) CLAUDE.md files load on demand when Claude works in that subtree, not at launch")),
   N("Split up a big file with imports",
     P("Break a long project file into pieces with the path-to-file import syntax"),
     P("Example, <code>@.claude/conventions/code-style.md @.claude/conventions/testing.md @.claude/conventions/workflow.md</code>"),
@@ -2402,7 +2439,7 @@ N("Verification skills <small>L3</small>",
     T("Green tests are not enough, a test can be quietly loosened so it passes no matter what"),
     R("Done is not the code looks right from reading the diff. Done is the gates being run and observed, with results stated explicitly")),
   N("Same shape for any repeated procedure",
-    P("Examples, a release checklist, a migration recipe, a pre-PR check"),
+    P("Examples, a release checklist, a migration recipe, a pre-pull-request (PR) check"),
     R("If you have typed the same multi-step instruction twice, that is a skill")),
   N("A skill folder can hold more than instructions",
     P("A skill is not just a single <code>SKILL.md</code> file, the folder around it can carry other things"),
@@ -2484,7 +2521,7 @@ N("Hooks <small>L5</small>",
     P("<code>InstructionsLoaded</code> fires when a <code>CLAUDE.md</code> or rule file loads. Handy for auditing what made it into context"),
     P("<code>SessionStart</code> fires at the start and primes the environment. Use the startup source to run only on fresh starts"),
     T("To re-inject context after compaction, do not use <code>PostCompact</code>. Use <code>SessionStart</code> with the compact matcher, which gets its output back into the conversation")),
-  N("PreToolUse returning a decision as JSON",
+  N("PreToolUse returning a decision as JavaScript Object Notation (JSON)",
     P("Talk back to Claude by printing JSON and exiting zero. The key field is <code>permissionDecision</code>"),
     P("<code>allow</code> lets the call through, <code>deny</code> stops it, <code>ask</code> hands it back to the user to decide"),
     P("A fourth value, <code>defer</code>, applies only to non-interactive <code>-p</code> runs where a calling process pauses the tool and resumes it later. Rarely used"),
@@ -2521,7 +2558,7 @@ N("Hooks <small>L5</small>",
 
 N("Scheduled tasks and headless <small>L6</small>",
   P("Once you trust Claude with a task that is the same prompt on a recurring trigger, stop kicking it off by hand"),
-  P("A spectrum, cloud scheduled tasks (formerly called routines) on Anthropic's managed infrastructure at one end, headless mode and the Agent SDK running from your own code at the other"),
+  P("A spectrum, cloud scheduled tasks (formerly called routines) on Anthropic's managed infrastructure at one end, headless mode and the Agent Software Development Kit (SDK) running from your own code at the other"),
   N("Scheduled tasks, a saved prompt that runs in the cloud",
     P("No script and no server. Bundles a prompt, the repository it works on and any connectors it needs, and runs that bundle in the cloud when triggered"),
     P("The infrastructure is Anthropic's, so no machine of yours stays on overnight and no workflow file to maintain"),
@@ -2544,9 +2581,9 @@ N("Scheduled tasks and headless <small>L6</small>",
       T("GitHub applies rules to the GitHub access you connected, so a rule your access can bypass will not block the push"))),
   N("Headless mode, when you need your own environment",
     P("Use it when the job needs your environment or logic wrapped around the run. The docs now call it non-interactive mode"),
-    P("The core is the <code>-p</code> flag (short for <code>--print</code>), a one-shot command with no interactive UI that reads standard in and writes standard out"),
+    P("The core is the <code>-p</code> flag (short for <code>--print</code>), a one-shot command with no interactive user interface (UI) that reads standard in and writes standard out"),
     P("Example, <code>claude -p \"summarize the changes in this diff\"</code>"),
-    T("On its own <code>-p</code> loads the same context as an interactive session, hooks, skills, plugins, MCP servers and the <code>CLAUDE.md</code> file. Add <code>--bare</code> to skip it")),
+    T("On its own <code>-p</code> loads the same context as an interactive session, hooks, skills, plugins, Model Context Protocol (MCP) servers and the <code>CLAUDE.md</code> file. Add <code>--bare</code> to skip it")),
   N("Getting structured output back",
     P("Pair a JSON schema with the JSON output format and Claude constrains its output to match the schema"),
     P("The matching object lands in the <code>structured_output</code> field of the JSON response"),
@@ -2563,15 +2600,16 @@ N("Scheduled tasks and headless <small>L6</small>",
     T("Bare mode does not use your subscription login, so set <code>ANTHROPIC_API_KEY</code> first")),
   N("The Agent SDK, Claude Code inside your own app",
     P("A library that embeds Claude Code inside your own TypeScript or Python applications"),
-    P("Both languages expose a <code>query</code> function and the same primitives as the CLI"),
-    P("Pass a prompt plus options, such as <code>allowedTools</code> to control what Claude can do, a system prompt and a permission mode"),
+    P("Both languages expose a <code>query</code> function and the same primitives as the command line interface (CLI)"),
+    P("Pass a prompt plus options, such as <code>allowedTools</code> to pre-approve tools, <code>disallowedTools</code> to block them, a system prompt and a permission mode"),
     P("Iterate over the messages Claude streams back and handle them as your app needs. Same engine as the CLI")),
   N("Which one to reach for",
     R("Cloud scheduled tasks are the default for repeat work, on Anthropic's infrastructure with nothing to host"),
     R("Headless mode with <code>-p</code> when the job needs your pipeline and you want to pipe data through a script"),
     R("<code>--bare</code> when CI needs the same setup on every machine"),
     R("The Agent SDK when the work belongs inside your own product"),
-    R("Start with cloud scheduled tasks and drop down the spectrum only when the job needs the extra control")),
+    R("Start with cloud scheduled tasks and drop down the spectrum only when the job needs the extra control"),
+    T("<code>--bare</code> skips CLAUDE.md, hooks, skills and MCP servers. If the CI job relies on CLAUDE.md for testing standards and review criteria (the exam answer for task 3.6), do not use bare mode, or pass the context explicitly")),
   A("Does this job need my own environment, or can it run on Anthropic's infrastructure?"),
   A("Does it need to run more often than hourly, which rules out a cloud scheduled task?"),
   A("Does CI need the same setup on every machine, so <code>--bare</code> is the fit?")),
@@ -2722,7 +2760,7 @@ N("Course quiz <small>L10</small>",
 ]};
 
 const F_C4={t:'Video courses',c:[
-N('Building with the Claude API <small>85 lessons</small>',
+N('Building with the Claude API (application programming interface) <small>85 lessons</small>',
   P('These lessons are video lessons, plus quizzes, a survey and one written guide. Only the lesson titles are mapped here, grouped by their order and wording. The written guide in lesson 4 is captured in full.'),
   N('Introduction',
     P('Welcome to the course <small>L1</small>'),
@@ -2761,7 +2799,7 @@ N('Building with the Claude API <small>85 lessons</small>',
     P('Prompt engineering <small>L24</small>'),
     P('Being clear and direct <small>L25</small>'),
     P('Being specific <small>L26</small>'),
-    P('Structure with XML tags <small>L27</small>'),
+    P('Structure with XML (Extensible Markup Language) tags <small>L27</small>'),
     P('Providing examples <small>L28</small>'),
     P('Exercise on prompting <small>L29</small>'),
     P('Quiz on prompt engineering techniques <small>L30</small>')),
@@ -2783,7 +2821,7 @@ N('Building with the Claude API <small>85 lessons</small>',
     P('Introducing Retrieval Augmented Generation <small>L44</small>'),
     P('Text chunking strategies <small>L45</small>'),
     P('Text embeddings <small>L46</small>'),
-    P('The full RAG flow <small>L47</small>'),
+    P('The full RAG (Retrieval Augmented Generation) flow <small>L47</small>'),
     P('Implementing the RAG flow <small>L48</small>'),
     P('BM25 lexical search <small>L49</small>'),
     P('A Multi-Index RAG pipeline <small>L50</small>')),
@@ -2798,7 +2836,7 @@ N('Building with the Claude API <small>85 lessons</small>',
     P('Code execution and the Files API <small>L58</small>'),
     P('Quiz on features of Claude <small>L59</small>')),
   N('Model Context Protocol',
-    P('Introducing MCP <small>L60</small>'),
+    P('Introducing MCP (Model Context Protocol) <small>L60</small>'),
     P('MCP clients <small>L61</small>'),
     P('Project setup <small>L62</small>'),
     P('Defining tools with MCP <small>L63</small>'),
@@ -2867,7 +2905,7 @@ N('Claude with Amazon Bedrock <small>83 lessons</small>',
   N('Tool use',
     P('Introducing tool use <small>L30</small>'),
     P('Tool functions <small>L31</small>'),
-    P('JSON Schema for tools <small>L32</small>'),
+    P('JSON (JavaScript Object Notation) Schema for tools <small>L32</small>'),
     P('Handling tool use responses <small>L33</small>'),
     P('Running tool functions <small>L34</small>'),
     P('Sending tool results <small>L35</small>'),
@@ -2877,7 +2915,8 @@ N('Claude with Amazon Bedrock <small>83 lessons</small>',
     P('Structured data with tools <small>L39</small>'),
     P('Flexible tool extraction <small>L40</small>'),
     P('The text editor tool <small>L41</small>'),
-    P('Quiz on tool use <small>L42</small>')),
+    P('Quiz on tool use <small>L42</small>'),
+    T('"Batch tool" here means several tool calls in one response, not the Message Batches API (50 percent cheaper, up to 24 hours, no multi-turn tool calling)')),
   N('Retrieval Augmented Generation',
     P('Introducing Retrieval Augmented Generation <small>L43</small>'),
     P('Text chunking strategies <small>L44</small>'),
@@ -2945,11 +2984,11 @@ N('Claude on Google Cloud <small>93 lessons</small>',
         P('Once you\'ve found the model you want to use, you may need to enable it. On the model information page, click the <b>Enable</b> button'),
         P('If you don\'t see an <b>Enable</b> button then you already have access to the model')),
       N('Step three, install the gcloud command line interface',
-        P('If you don\'t already have the gcloud CLI installed, follow the directions at <code>cloud.google.com/sdk/docs/install</code> to install and authenticate with the CLI.')),
+        P('If you don\'t already have the gcloud command line interface (CLI) installed, follow the directions at <code>cloud.google.com/sdk/docs/install</code> to install and authenticate with the CLI.')),
       N('Step four, login and set up authentication with the gcloud command line interface',
         P('If you have not already logged in to the gcloud CLI, do so by running <code>gcloud init</code> and <code>gcloud auth login</code>'),
         P('Then, set your project ID and set your default credentials with <code>gcloud config set project YOUR_PROJECT_ID</code> and <code>gcloud auth application-default login</code>'),
-        R('That\'s it. The Anthropic SDK will automatically use these credentials when attempting to access Vertex.'))),
+        R('That\'s it. The Anthropic SDK (Software Development Kit) will automatically use these credentials when attempting to access Vertex.'))),
     P('Making a request <small>L5</small>'),
     P('Multi-turn conversations <small>L6</small>'),
     P('Chat exercise <small>L7</small>'),
@@ -2992,7 +3031,8 @@ N('Claude on Google Cloud <small>93 lessons</small>',
     P('Tools for structured data <small>L42</small>'),
     P('The text edit tool <small>L43</small>'),
     P('The web search tool <small>L44</small>'),
-    P('Quiz on tool use with Claude <small>L45</small>')),
+    P('Quiz on tool use with Claude <small>L45</small>'),
+    T('"Batch tool" here means several tool calls in one response, not the Message Batches API (50 percent cheaper, up to 24 hours, no multi-turn tool calling)')),
   N('Retrieval Augmented Generation',
     P('Introducing Retrieval Augmented Generation <small>L46</small>'),
     P('Text chunking strategies <small>L47</small>'),
@@ -3078,8 +3118,8 @@ N('Introduction to Model Context Protocol <small>14 lessons</small>',
 // Code checked against Anthropic docs (Claude API, Agent SDK, Claude Code) fetched 2026-12-05. MODEL is a placeholder.
 const F_EX={
 '1.1':[{t:'Worked example: the agentic loop',
- note:'The loop is driven by stop_reason, never by parsing text. Append the assistant turn, run every requested tool, append ALL results in one user message, repeat. Other stop reasons (max_tokens, refusal) must be handled too, not assumed away.',
- flow:{n:[['a','Send messages + tools to Claude',0,0,'s'],['b','stop_reason?',1,0,'d'],['c','Run each tool_use block',2,0,'s'],['d','Append tool_result blocks to history',2,1,'s'],['e','Final answer to user',1,1,'e']],e:[['a','b'],['b','c','tool_use'],['c','d'],['d','a','next iteration'],['b','e','end_turn']]},
+ note:'Claude tells you what it wants next through stop_reason, so the loop reads that field instead of guessing from the reply text (a word like "done" in the text is unreliable). Each turn: add Claude\'s reply to the history, run every tool it asked for, then send ALL the results back together in one user message, tool_result blocks first. If a tool fails, still send its tool_result with is_error: true, so Claude sees the failure and can adapt. Stop on end_turn, and handle the other values (max_tokens, stop_sequence, pause_turn, refusal) deliberately instead of assuming they never happen.',
+ flow:{n:[['a','Send history + tools',0,1,'e'],['b','stop_reason?',1,1,'d'],['w','Wrong: parse reply text',1,0,'h'],['c','Run every tool_use',2,0,'s'],['e','Answer the user',2,1,'e'],['f','Handle it explicitly',2,2,'h'],['d','All results, one message',3,0,'s']],e:[['a','b'],['b','w','never'],['b','c','tool_use'],['b','e','end_turn'],['b','f','other'],['c','d'],['d','a','loop again']]},
  code:[{t:'Python: loop control flow',lang:'python',src:`import anthropic
 client = anthropic.Anthropic()
 messages = [{"role": "user", "content": "Refund order 1042"}]
@@ -3097,18 +3137,24 @@ while True:
     results = []
     for block in resp.content:
         if block.type == "tool_use":
-            out = run_tool(block.name, block.input)
-            results.append({"type": "tool_result",
-                            "tool_use_id": block.id, "content": out})
-    messages.append({"role": "user", "content": results})`}]}],
+            try:
+                out, err = run_tool(block.name, block.input), False
+            except Exception as e:                 # report failure, do not crash
+                out, err = f"Tool failed: {e}", True
+            results.append({"type": "tool_result", "tool_use_id": block.id,
+                            "content": out, "is_error": err})
+    messages.append({"role": "user", "content": results})`}]},
+{t:'Big picture: Domain 1 agent architecture',
+ note:'Domain 1 in one picture. The coordinator runs the agentic loop and reads stop_reason every turn: end_turn means answer the user; tool_use means Claude wants a tool or a subagent. A PreToolUse hook checks every call first, so hard rules hold whatever the prompt says. Subagents (launched with the Agent tool) start with their own clean context and return only their results. Every result goes back into the coordinator\'s history and the loop runs again. Denied or out-of-policy actions go to a human with a structured summary.',
+ flow:{n:[['u','User request',0,0,'e'],['co','Coordinator loop',1,0,'s'],['dec','stop_reason?',2,0,'d'],['done','Answer the user',3,0,'e'],['hk','Hook: allowed?',2,1,'d'],['sub','Subagent: own context',3,1,'s'],['run','Results into history',3,2,'s'],['hum','Deny / human handoff',2,2,'h']],e:[['u','co'],['co','dec'],['dec','done','end_turn'],['dec','hk','tool_use'],['hk','sub','Agent'],['hk','run','tool'],['sub','run'],['hk','hum','denied'],['run','co','loop again']]}}],
 
 '1.2':[{t:'Worked example: coordinator with subagents',
- note:'Hub-and-spoke: the coordinator decomposes, delegates, aggregates and owns all communication. Subagents run with isolated context. The coordinator invokes them through the Agent tool (older materials, including the exam guide, call it the Task tool), so "Agent" must be in allowed tools. Decompose broadly enough: narrow decomposition leaves coverage gaps.',
- flow:{n:[['q','User query',0,1,'e'],['c','Coordinator: decompose, choose subagents',1,1,'s'],['a','Search subagent',2,0,'s'],['b','Analysis subagent',2,1,'s'],['s','Synthesis subagent',2,2,'s'],['g','Coordinator: aggregate, check gaps',3,1,'s']],e:[['q','c'],['c','a'],['c','b'],['c','s'],['a','g'],['b','g'],['s','g']]},
- code:[{t:'Python: Agent SDK',lang:'python',src:`from claude_agent_sdk import query, ClaudeAgentOptions, AgentDefinition
+ note:'Hub-and-spoke: one coordinator splits the job, hands each piece to a subagent, collects the results and is the only one that talks to the user. Why: each subagent starts with a clean, isolated context, so it stays focused and its noisy work never clutters the coordinator. The coordinator launches subagents with the Agent tool (older material, including the exam guide, calls it the Task tool), so "Agent" must be in allowed tools. Split the work broadly: a too-narrow split leaves topics nobody covers, which is why the coordinator checks for gaps before answering.',
+ flow:{n:[['q','User query',0,0,'e'],['c','Coordinator splits job',0,1,'s'],['a','Search subagent',1,0,'s'],['b','Analysis subagent',1,1,'s'],['s','Synthesis subagent',1,2,'s'],['g','Coordinator merges',2,1,'s'],['d','Coverage gaps?',2,2,'d'],['f','Cited answer to user',3,2,'e']],e:[['q','c'],['c','a'],['c','b'],['c','s'],['a','g'],['b','g'],['s','g'],['g','d'],['d','f','no'],['d','c','yes: re-delegate']]},
+ code:[{t:'Python: Agent Software Development Kit (SDK)',lang:'python',src:`from claude_agent_sdk import query, ClaudeAgentOptions, AgentDefinition
 
 options = ClaudeAgentOptions(
-    allowed_tools=["Read", "Grep", "Glob", "Agent"],   # Agent = spawn subagents
+    allowed_tools=["Read", "Grep", "Glob", "Agent"],   # pre-approves these, incl. Agent (spawns subagents); restriction is per-agent "tools"
     agents={
         "web-researcher": AgentDefinition(
             description="Finds and summarizes sources on one sub-topic.",
@@ -3126,7 +3172,8 @@ async for msg in query(prompt="Research AI in creative industries", options=opti
     ...`}]}],
 
 '1.3':[{t:'Worked example: passing context to a subagent',
- note:'Subagents do not inherit the coordinator\'s history. Everything they need must be in the prompt you hand over, as structured data that keeps source metadata. To run subagents in parallel, the coordinator emits several Agent tool calls in a single response.',
+ note:'A subagent does not see the coordinator\'s conversation. It knows only what is written in the prompt it is handed. So the brief must carry the task, what is already covered, the findings so far with their sources, and the exact output format. A bare one-line task makes the subagent redo work and lose citations. To run several subagents in parallel, the coordinator puts several Agent tool calls in one response.',
+ flow:{n:[['a','Coordinator delegates',0,1,'e'],['b','What is in the prompt?',1,1,'d'],['w','Just the task name',2,0,'h'],['x','Redoes work, drops cites',3,0,'h'],['r','Task, covered, findings',2,1,'s'],['f','Required JSON format',2,2,'s'],['p','Cited JSON comes back',3,2,'e']],e:[['a','b'],['b','w','wrong'],['w','x'],['b','r','right'],['r','f'],['f','p']]},
  code:[{t:'Context brief handed to a subagent',lang:'text',src:`Task: summarize evidence on "AI in visual arts".
 Already covered (do not repeat): music, film.
 Findings so far (keep citations):
@@ -3135,20 +3182,22 @@ Required output (JSON): {"findings":[{"claim","source_url","published"}],
                          "gaps":["..."]}`},
  {t:'Python: what the subagent definition controls',lang:'python',src:`AgentDefinition(
     description="When to use me (the coordinator reads this to decide).",
-    prompt="Role and rules. This is the ONLY standing instruction I get.",
+    prompt="Role and rules (my system prompt). No parent history is inherited:",
+                                 # task context arrives only in the Agent tool's prompt string
     tools=["Read", "Grep"],      # tools I may use
     model="sonnet",              # optional per-subagent model
 )`}]}],
 
 '1.4':[{t:'Worked example: programmatic prerequisite gate',
- note:'A prompt saying "always verify the customer first" is probabilistic. When order matters (identity before refund), enforce it in code so skipping the step is impossible. Also hand off to a human with a structured summary, because the human cannot see the transcript.',
- flow:{n:[['a','Claude calls process_refund',0,0,'s'],['b','verified_customer in session state?',1,0,'d'],['c','Hook denies: run verify first',1,1,'h'],['d','Tool runs',2,0,'s']],e:[['a','b'],['b','d','yes'],['b','c','no']]},
- code:[{t:'Python: PreToolUse hook enforcing the order',lang:'python',src:`async def require_verified(input_data, tool_use_id, context):
-    if input_data["tool_name"] == "mcp__crm__process_refund" and not STATE["verified"]:
+ note:'An instruction such as "always verify the customer first" in a prompt is followed most of the time, not every time. When the order of steps really matters (identity before a refund), enforce it in code: a PreToolUse hook refuses the refund tool until a verified customer identifier (ID) exists, so skipping the check becomes impossible. When a case goes to a human, send a structured summary, because the human agent cannot see the conversation.',
+ flow:{n:[['a','Claude calls refund tool',0,1,'e'],['w','Only a prompt rule',0,2,'h'],['x','Refunds unverified user',1,2,'h'],['b','Hook: verified ID?',1,1,'d'],['g','Refund issued',3,0,'e'],['d','Tool runs',2,1,'s'],['e','Above refund limit?',3,1,'d'],['c','Deny: get_customer 1st',2,2,'h'],['f','Human + case summary',3,2,'h']],e:[['a','b','hook'],['a','w','no hook'],['w','x'],['b','d','yes'],['b','c','no'],['d','e'],['e','g','no'],['e','f','yes']]},
+ code:[{t:'Python: PreToolUse hook enforcing the order',lang:'python',src:`GATED = {"mcp__crm__lookup_order", "mcp__crm__process_refund"}   # crm = customer relationship management server
+async def require_verified(input_data, tool_use_id, context):
+    if input_data["tool_name"] in GATED and not STATE.get("verified_customer_id"):
         return {"hookSpecificOutput": {
             "hookEventName": input_data["hook_event_name"],
             "permissionDecision": "deny",
-            "permissionDecisionReason": "Call verify_customer first."}}
+            "permissionDecisionReason": "Call get_customer first and confirm a verified customer ID."}}
     return {}   # no decision: normal permissions apply`},
  {t:'Structured handoff to a human agent',lang:'json',src:`{"customer_id": "C-88",
  "issue": "refund above policy limit",
@@ -3158,7 +3207,8 @@ Required output (JSON): {"findings":[{"claim","source_url","published"}],
  "refund_amount": 640.00}`}]}],
 
 '1.5':[{t:'Worked example: PostToolUse normalization and PreToolUse blocking',
- note:'Hooks run your code deterministically around tool calls. PostToolUse can replace the result before Claude sees it (normalize date formats, status codes). PreToolUse can deny or redirect (block refunds above a threshold). Deny beats allow when several hooks disagree.',
+ note:'Hooks are your own code that runs every time, before or after a tool call, so they give guarantees a prompt cannot. A PreToolUse hook runs before the tool and can deny it (for example, block refunds over $500 and send them to a human). A PostToolUse hook runs after the tool and can rewrite the result before Claude sees it (for example, turn Unix timestamps into readable dates). If several hooks disagree, deny wins over allow.',
+ flow:{n:[['a','Claude requests a tool',0,1,'e'],['w','Prompt-only limit: leaks',1,0,'h'],['b','PreToolUse: allowed?',1,1,'d'],['d','Tool runs',2,1,'s'],['c','Deny + reason',2,2,'h'],['e','PostToolUse normalizes',3,1,'s'],['f','Claude sees clean data',3,2,'e'],['g','Escalate to a human',3,3,'h']],e:[['a','w','no hook'],['a','b'],['b','d','ok'],['b','c','> $500'],['d','e'],['e','f'],['c','g']]},
  code:[{t:'Python: normalize results and block over-limit calls',lang:'python',src:`from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
 
 async def normalize(input_data, tool_use_id, context):
@@ -3181,9 +3231,10 @@ options = ClaudeAgentOptions(hooks={
 })`}]}],
 
 '1.6':[{t:'Worked example: fixed chain vs adaptive decomposition',
- note:'Use prompt chaining (fixed passes) for predictable work such as code review. Use adaptive decomposition for open-ended work: map the structure first, find the high-impact areas, then plan.',
- flow:{n:[['a','Per-file local pass (one call per file)',0,0,'s'],['b','Cross-file integration pass',1,0,'s'],['c','Combined findings',2,0,'e']],e:[['a','b'],['b','c']]},
- code:[{t:'Python: two-stage review chain',lang:'python',src:`findings = []
+ note:'Pick the shape of the work by how predictable it is. If you know the steps in advance (code review: check each file, then check how files interact), use a fixed chain of prompts so every file gets the same depth. If the task is open-ended, first map the structure, find the areas that matter most, then plan. One giant prompt for everything gives shallow, uneven results.',
+ flow:{n:[['a','New task',0,1,'e'],['b','Steps known upfront?',1,1,'d'],['c','Fixed prompt chain',2,0,'s'],['c2','Per-file then cross-file',3,0,'s'],['w','One giant prompt',2,1,'h'],['w2','Shallow, uneven result',3,1,'h'],['d','Map structure first',2,2,'s'],['d2','Plan high-impact areas',3,2,'s']],e:[['a','b'],['b','c','yes'],['b','w','wrong'],['b','d','no'],['c','c2'],['w','w2'],['d','d2']]},
+ code:[{t:'Python: two-stage review chain',lang:'python',src:`import json
+findings = []
 for path in changed_files:                       # pass 1: focused, consistent depth
     findings += ask(f"Review ONLY {path} for bugs.\\n{read(path)}")
 
@@ -3191,7 +3242,8 @@ report = ask("Given these per-file findings, look ONLY for cross-file issues "
              "(data flow, API mismatches):\\n" + json.dumps(findings))`}]}],
 
 '1.7':[{t:'Worked example: resume, name and fork a session',
- note:'Resume continues the same transcript. Fork branches into a new session so you can compare two approaches without touching the original. After resuming, tell the agent which files changed since, or start fresh with a summary when the old tool results are stale.',
+ note:'Resume continues the same conversation with its full history. Fork copies it into a new session, so you can try a second approach while the original stays untouched. Tool results saved in an old session can be out of date: after resuming, tell the agent which files changed, or start a new session with a short summary instead of trusting stale output.',
+ flow:{n:[['a','Back to earlier work',0,1,'e'],['b','What do you need?',1,1,'d'],['c','--resume same session',2,0,'s'],['f','Tell it what changed',3,0,'s'],['d','Fork: try 2nd approach',2,1,'s'],['g','Original untouched',3,1,'e'],['e','New session + summary',2,2,'s'],['w','Resume, trust old output',2,3,'h']],e:[['a','b'],['b','c','continue'],['b','d','compare'],['b','e','stale'],['b','w','wrong'],['c','f'],['d','g']]},
  code:[{t:'Python: capture, resume, fork',lang:'python',src:`from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage
 
 async for m in query(prompt="Analyze the auth module", options=ClaudeAgentOptions()):
@@ -3205,11 +3257,14 @@ async for m in query(prompt="Now list the risks",
 # Fork: branch from it, original stays untouched
 async for m in query(prompt="Outline OAuth2 instead of JWT",
                      options=ClaudeAgentOptions(resume=session_id, fork_session=True)): ...`},
- {t:'CLI',lang:'bash',src:`claude --continue            # most recent session
-claude --resume <session-id> # a specific one`}]}],
+ {t:'Command line interface (CLI): named sessions',lang:'bash',src:`claude -n auth-investigation                 # start a session with a name
+claude --resume auth-investigation           # continue it later by name (or by session ID)
+claude --resume auth-investigation --fork-session   # branch: new session ID, original untouched
+claude --continue                            # most recent session in this directory`}]}],
 
 '2.1':[{t:'Worked example: tools that cannot be confused',
- note:'The description is what Claude uses to choose. State what the tool does, what input it expects, an example, and when to use it instead of its neighbor. Overlapping or one-line descriptions cause misrouting. Fix by rewriting the description, or splitting or renaming the tool.',
+ note:'Claude picks a tool by reading its description, so the description is the routing logic. Say what the tool does, what input it needs, give an example, and say when to use the neighboring tool instead. Two vague, overlapping descriptions make Claude pick the wrong one. Fix it by rewriting the descriptions, or by splitting or renaming the tools.',
+ flow:{n:[['a','"Where is my order?"',0,1,'e'],['b','Descriptions distinct?',1,1,'d'],['c','Picks get_customer',2,0,'h'],['c2','Wrong data returned',3,0,'h'],['f','Fix: rewrite or split',3,1,'s'],['d','Picks lookup_order',2,2,'s'],['d2','Correct answer',3,2,'e']],e:[['a','b'],['b','c','vague'],['b','d','clear'],['c','c2'],['c2','f'],['d','d2']]},
  code:[{t:'Two similar tools, clearly separated',lang:'json',src:`[{"name": "get_customer",
   "description": "Look up a customer profile by customer ID or email. Returns name, tier, contact info. Use for account questions. NOT for order status: use lookup_order for that.",
   "input_schema": {"type": "object",
@@ -3219,17 +3274,24 @@ claude --resume <session-id> # a specific one`}]}],
   "description": "Fetch one order by order number (e.g. #88421). Returns items, status, tracking. Requires the order number, not the customer ID.",
   "input_schema": {"type": "object",
     "properties": {"order_number": {"type": "string"}},
-    "required": ["order_number"]}}]`}]}],
+    "required": ["order_number"]}}]`}]},
+{t:'Big picture: Domain 2 tool and MCP decisions',
+ note:'Domain 2 in one picture. Use a built-in tool (Read, Grep, Glob, Edit, Write, Bash) when one fits. Otherwise add a Model Context Protocol (MCP) server: commit it in .mcp.json with secrets written as ${VAR} if the team needs it, or keep it in user or local scope if only you do. Either way Claude chooses tools by their descriptions and reacts to their errors, so write clear descriptions, return typed errors, and give each agent only the tools its role needs.',
+ flow:{n:[['a','Need a capability',0,1,'e'],['b','Built-in tool fits?',1,1,'d'],['c','Use the built-in tool',2,0,'e'],['d','Add an MCP server',2,1,'s'],['sc','Share with team?',3,1,'d'],['pj','.mcp.json + ${VAR}',3,0,'s'],['us','User or local scope',3,2,'s'],['g','Clear desc, typed errors',2,2,'s'],['i','Few tools per agent',2,3,'e']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','sc'],['sc','pj','yes'],['sc','us','no'],['d','g','then'],['g','i']]}}],
 
 '2.2':[{t:'Worked example: structured errors Claude can act on',
- note:'Return failures as data with a category and a retryable flag, plus a human-readable message. Set isError so the client knows the call failed. This lets the agent retry transient faults, explain business-rule failures, and escalate permission problems instead of guessing. An empty result is not an error.',
- flow:{n:[['a','Tool returns isError',0,0,'s'],['b','errorCategory?',1,0,'d'],['c','Retry with backoff (isRetryable true)',2,0,'s'],['d','Explain to user or fix input',2,1,'s'],['e','Escalate to human',2,2,'h']],e:[['a','b'],['b','c','transient'],['b','d','validation'],['b','e','permission']]},
- code:[{t:'MCP tool result for a failed call',lang:'json',src:`{"isError": true,
+ note:'When a tool fails, return the failure as data: an errorCategory, an isRetryable flag and a readable message, with isError set so the client knows the call failed. A bare "operation failed" leaves the agent guessing. With a category it can act correctly: retry a temporary (transient) fault, fix bad input, escalate a permission problem, or explain a business rule to the customer without retrying (for example, refunds only within 30 days). An empty search result is not an error: the query worked and found nothing. On the raw Claude application programming interface (API) the same idea is a tool_result block with is_error: true.',
+ flow:{n:[['a','Tool call fails',0,0,'e'],['w','Wrong: generic error',0,1,'h'],['x','Agent can only guess',0,2,'h'],['b','errorCategory?',1,0,'d'],['c','Retry with backoff',2,0,'s'],['d','Fix input, call again',2,1,'s'],['e','Escalate to a human',2,2,'h'],['f','Explain policy, no retry',2,3,'s']],e:[['a','b','typed'],['a','w','untyped'],['w','x'],['b','c','transient'],['b','d','validation'],['b','e','permission'],['b','f','business']]},
+ code:[{t:'Model Context Protocol (MCP) tool result for a failed call',lang:'json',src:`{"isError": true,
  "content": [{"type": "text",
-   "text": "{\\"errorCategory\\": \\"transient\\", \\"isRetryable\\": true, \\"message\\": \\"Orders service timed out. Safe to retry.\\"}"}]}`}]}],
+   "text": "{\\"errorCategory\\": \\"transient\\", \\"isRetryable\\": true, \\"message\\": \\"Orders service timed out. Safe to retry.\\"}"}]}`},
+ {t:'Business-rule violation: do not retry',lang:'json',src:`{"isError": true,
+ "content": [{"type": "text",
+   "text": "{\\"errorCategory\\": \\"business\\", \\"isRetryable\\": false, \\"customerMessage\\": \\"Refunds are allowed within 30 days of delivery. This order was delivered 45 days ago.\\"}"}]}`}]}],
 
 '2.3':[{t:'Worked example: scoped tools and tool_choice',
- note:'Too many tools degrade selection, so give each agent only what its role needs. tool_choice: auto lets Claude decide, any forces some tool call, a named tool forces that tool, none forbids tools. Force a tool when you need guaranteed structured output.',
+ note:'Give each agent only the tools its role needs: with too many tools, Claude chooses among them less reliably. tool_choice controls whether a tool must be called: auto lets Claude decide, any forces some tool call, a named tool forces that one, none forbids tools. Force a tool when you need guaranteed structured output (the exam answer). Beyond the guide: current docs say some newer models and manual extended thinking reject any and forced tool_choice; there use auto with strict: true tools, or JavaScript Object Notation (JSON) structured outputs.',
+ flow:{n:[['a','Set up an agent',0,0,'e'],['w','Wrong: give all 18 tools',1,0,'h'],['x','Poor tool selection',2,0,'h'],['b','Only its role\'s tools',0,1,'s'],['c','Need a forced call?',1,1,'d'],['d','tool_choice: auto',2,1,'s'],['e','any, or named tool',2,2,'s'],['f','Some models: auto+strict',3,2,'h']],e:[['a','w'],['w','x'],['a','b','right'],['b','c'],['c','d','no'],['c','e','yes'],['e','f','caveat']]},
  code:[{t:'Python: the three forcing modes',lang:'python',src:`client.messages.create(..., tool_choice={"type": "auto"})   # Claude decides (default)
 client.messages.create(..., tool_choice={"type": "any"})    # must call SOME tool
 client.messages.create(..., tool_choice={"type": "tool", "name": "extract_invoice"})  # must call this`},
@@ -3237,7 +3299,8 @@ client.messages.create(..., tool_choice={"type": "tool", "name": "extract_invoic
 "fixer":    AgentDefinition(description="...", prompt="...", tools=["Read", "Edit", "Bash"])`}]}],
 
 '2.4':[{t:'Worked example: .mcp.json with secrets kept out of git',
- note:'Project scope (.mcp.json, committed) is shared with the team. User scope (~/.claude.json) is personal. Reference secrets through ${VAR} expansion so no token is committed; ${VAR:-default} supplies a fallback. Tools from all configured servers are available together.',
+ note:'Model Context Protocol (MCP) servers are configured at a scope. Project scope (.mcp.json, committed to git) is shared with the whole team. User scope (~/.claude.json) follows you across all projects. From the command line interface (CLI), claude mcp add defaults to local scope: private to you, this project only, also stored in ~/.claude.json; add --scope project or --scope user to choose. Never paste a token into a committed file: write ${VAR} so each person\'s environment supplies it (${VAR:-default} gives a fallback). Tools from all configured servers are available together.',
+ flow:{n:[['a','Add an MCP server',0,1,'e'],['b','Who needs it?',1,1,'d'],['c','.mcp.json (committed)',2,0,'s'],['f','Token as ${VAR}',3,0,'e'],['w','Token pasted in file',3,1,'h'],['d','User: ~/.claude.json',2,1,'s'],['e','Local (default): me here',2,2,'s']],e:[['a','b'],['b','c','team'],['b','d','me, all'],['b','e','me, here'],['c','f','right'],['c','w','wrong']]},
  code:[{t:'.mcp.json (project scope)',lang:'json',src:`{
   "mcpServers": {
     "database-tools": {
@@ -3247,15 +3310,18 @@ client.messages.create(..., tool_choice={"type": "tool", "name": "extract_invoic
     }
   }
 }`},
- {t:'Add a server from the CLI',lang:'bash',src:`claude mcp add-json example '{"command":"npx","args":["-y","<MCP_SERVER_PACKAGE>"]}'
+ {t:'Add a server from the CLI',lang:'bash',src:`claude mcp add-json example '{"command":"npx","args":["-y","<MCP_SERVER_PACKAGE>"]}'   # local scope (default)
+claude mcp add-json --scope project team-db '{"command":"npx","args":["-y","<MCP_SERVER_PACKAGE>"]}'  # writes .mcp.json
+claude mcp add-json --scope user my-notes '{"command":"npx","args":["-y","<MCP_SERVER_PACKAGE>"]}'    # ~/.claude.json, all projects
 claude mcp list`}]}],
 
 '2.5':[{t:'Worked example: picking the built-in tool',
- note:'Grep searches file contents. Glob matches file names and paths. Read loads a file, Edit makes a targeted change (unique anchor text), Write replaces a whole file, Bash runs commands. If Edit cannot find a unique match, fall back to Read then Write.',
- flow:{n:[['a','What do you need?',0,1,'e'],['b','Find files by name',1,0,'s'],['c','Find text in files',1,1,'s'],['d','Change part of a file',1,2,'s'],['bb','Glob',2,0,'s'],['cc','Grep',2,1,'s'],['dd','Edit (fallback: Read then Write)',2,2,'s']],e:[['a','b'],['a','c'],['a','d'],['b','bb'],['c','cc'],['d','dd']]}}],
+ note:'Match the built-in tool to the job. Glob finds files by name or path pattern. Grep searches the text inside files. Read loads a file. Edit changes one part of a file, located by anchor text that must appear exactly once. Write replaces a whole file. Bash runs commands. If Edit cannot find a unique match, Read the file and then Write it.',
+ flow:{n:[['a','What do you need?',0,1,'e'],['b','Files by name',1,0,'s'],['c','Text inside files',1,1,'s'],['d','Change part of a file',1,2,'s'],['bb','Glob',2,0,'s'],['cc','Grep',2,1,'s'],['dd','Anchor text unique?',2,2,'d'],['e1','Edit',3,2,'e'],['e2','Read, then Write',3,3,'h']],e:[['a','b'],['a','c'],['a','d'],['b','bb'],['c','cc'],['d','dd'],['dd','e1','yes'],['dd','e2','no']]}}],
 
 '3.1':[{t:'Worked example: the CLAUDE.md hierarchy',
- note:'User, project and directory levels all load. Personal rules in ~/.claude/CLAUDE.md are not shared with the team, which is why a teammate "does not get" an instruction you only wrote at user level. Split large files with @imports, or with .claude/rules/. Check what loaded with /memory.',
+ note:'Claude Code loads CLAUDE.md files from several levels at once. User level (~/.claude/CLAUDE.md) is personal and never shared, which is why a teammate "does not get" an instruction you wrote only there. Project level (./CLAUDE.md, committed) reaches the whole team. A CLAUDE.md in a subdirectory loads when Claude works in that folder. Split big files with @imports or .claude/rules/, and run /memory to see what actually loaded.',
+ flow:{n:[['a','Rule not followed',0,1,'e'],['b','Where is it written?',1,1,'d'],['m','Check with /memory',1,2,'s'],['c','~/.claude/CLAUDE.md',2,0,'h'],['c2','Only you get it',3,0,'h'],['d','./CLAUDE.md (committed)',2,1,'s'],['d2','Whole team gets it',3,1,'e'],['e','subdir/CLAUDE.md',2,2,'s'],['e2','Loads in that folder',3,2,'s']],e:[['a','b'],['b','m','verify'],['b','c','user'],['b','d','project'],['b','e','subdir'],['c','c2'],['d','d2'],['e','e2']]},
  code:[{t:'Where each level lives',lang:'text',src:`~/.claude/CLAUDE.md          user: personal, all projects (NOT shared)
 ./CLAUDE.md                  project: committed, shared with team
 ./CLAUDE.local.md            personal for this project (gitignored)
@@ -3263,10 +3329,14 @@ claude mcp list`}]}],
  {t:'CLAUDE.md using imports',lang:'markdown',src:`# Project standards
 See @README for overview and @package.json for scripts.
 - Testing rules: @docs/testing.md
-- Git workflow: @docs/git-instructions.md`}]}],
+- Git workflow: @docs/git-instructions.md`}]},
+{t:'Big picture: Domain 3 where configuration lives',
+ note:'Domain 3 in one picture: where each kind of guidance lives in Claude Code. Team standards go in the committed ./CLAUDE.md. Personal preferences go in ~/.claude/CLAUDE.md, which teammates never see. Conventions tied to file types go in .claude/rules/ with paths:, so they load only for matching files. Reusable workflows become skills (context: fork keeps noisy output out of your main conversation). Automation in continuous integration (CI) runs claude -p with --json-schema so a script can read the result.',
+ flow:{n:[['a','New guidance',0,2,'e'],['b','What kind?',1,2,'d'],['t','./CLAUDE.md (commit)',2,0,'s'],['p','~/.claude/CLAUDE.md',2,1,'s'],['p2','Teammates never see it',3,1,'h'],['r','.claude/rules + paths:',2,2,'s'],['k','.claude/skills/SKILL.md',2,3,'s'],['k2','context: fork if noisy',3,3,'s'],['ci','claude -p --json-schema',2,4,'s']],e:[['a','b'],['b','t','team'],['b','p','personal'],['b','r','file type'],['b','k','workflow'],['b','ci','CI'],['p','p2'],['k','k2']]}}],
 
 '3.2':[{t:'Worked example: a project skill that runs in isolation',
- note:'Skills live in .claude/skills/<name>/SKILL.md (project, shared) or ~/.claude/skills/ (personal). context: fork runs the skill in its own subagent so verbose output does not pollute your main conversation. allowed-tools pre-approves tools; argument-hint shows expected arguments. Older .claude/commands/ files still work and were merged into skills.',
+ note:'A skill is a saved, reusable workflow in .claude/skills/<name>/SKILL.md (project, shared) or ~/.claude/skills/ (personal). context: fork runs it in its own subagent, so long, noisy output stays out of your main conversation and only the result comes back. argument-hint shows the expected arguments in autocomplete. allowed-tools: the exam guide treats it as restricting the tools a skill may use; current docs describe it as pre-approving the listed tools (no permission prompt) while unlisted tools stay governed by normal permissions, and a separate disallowed-tools field removes tools. For the exam, pick allowed-tools for limiting a skill to safe tools. Older .claude/commands/ files still work and were merged into skills.',
+ flow:{n:[['a','Repeated workflow',0,1,'e'],['s','Write SKILL.md',1,1,'s'],['t','allowed-tools: safe set',1,2,'s'],['b','Verbose output?',2,1,'d'],['w','Wrong: run it inline',2,0,'h'],['c','context: fork',3,0,'s'],['r','Only result returns',3,1,'e'],['d','Run inline',3,2,'s']],e:[['a','s'],['s','t'],['s','b'],['b','w','no fork'],['b','c','yes'],['c','r'],['b','d','no']]},
  code:[{t:'.claude/skills/review-pr/SKILL.md',lang:'markdown',src:`---
 name: review-pr
 description: Review a pull request for bugs and style. Use when asked to review changes.
@@ -3277,7 +3347,8 @@ argument-hint: [pr-number]
 Review PR $ARGUMENTS. Report only issues with file, line and severity.`}]}],
 
 '3.3':[{t:'Worked example: path-scoped rules',
- note:'Rules in .claude/rules/ with a paths: list load only when Claude works with matching files. Use them for conventions that follow file type across the repo (tests, API code), where a directory CLAUDE.md cannot reach files spread over many folders.',
+ note:'Files in .claude/rules/ with a paths: list load only when Claude works with matching files. Use them for conventions tied to a file type spread across many folders (all test files, all API code), which a CLAUDE.md in one directory cannot reach. Putting everything in the root CLAUDE.md also works, but then every rule loads all the time and wastes context on instructions that do not apply.',
+ flow:{n:[['a','Convention for tests',0,1,'e'],['b','Files in one folder?',1,1,'d'],['c','Directory CLAUDE.md',2,0,'s'],['c2','Loads in that subtree',3,0,'e'],['d','.claude/rules + paths:',2,1,'s'],['d2','Loads on matching files',3,1,'e'],['w','Wrong: root CLAUDE.md',2,2,'h'],['w2','Always loaded: noise',3,2,'h']],e:[['a','b'],['b','c','yes'],['b','d','spread'],['b','w','wrong'],['c','c2'],['d','d2'],['w','w2']]},
  code:[{t:'.claude/rules/api.md',lang:'markdown',src:`---
 paths:
   - "src/api/**/*.ts"
@@ -3292,12 +3363,13 @@ paths:
 - Arrange / Act / Assert, one behavior per test`}]}],
 
 '3.4':[{t:'Worked example: plan mode or direct execution?',
- note:'Plan mode is for large, multi-file, ambiguous or architectural work: explore and agree a plan before editing. Direct execution is for clear, small, well-scoped changes. The Explore subagent keeps verbose discovery out of your main context.',
- flow:{n:[['a','New task',0,1,'e'],['b','Multi-file, architectural, or unclear approach?',1,1,'d'],['c','Plan mode: explore, propose plan, approve',2,0,'s'],['d','Direct execution',2,2,'s']],e:[['a','b'],['b','c','yes'],['b','d','no: clear single-file fix']]},
+ note:'Plan mode makes Claude explore and propose a plan that you approve before any file changes. Use it for large, multi-file, architectural or unclear work, where a wrong start means rework. For a small, clear change, just do it directly: planning adds nothing there. The Explore subagent does the file reading, so its verbose output stays out of your main context.',
+ flow:{n:[['a','New task',0,1,'e'],['b','Multi-file or unclear?',1,1,'d'],['c','Plan mode',2,0,'s'],['c2','Explore subagent maps',3,0,'s'],['c3','Approve plan, then edit',3,1,'e'],['w','Big task, no plan',2,1,'h'],['d','Direct execution',2,2,'s'],['d2','Small fix done',3,2,'e']],e:[['a','b'],['b','c','yes'],['b','w','wrong'],['b','d','no'],['c','c2'],['c2','c3'],['d','d2']]},
  code:[{t:'Start in plan mode',lang:'bash',src:`claude --permission-mode plan`}]}],
 
 '3.5':[{t:'Worked example: iterative refinement techniques',
- note:'Concrete input and output examples beat prose descriptions. Test-driven iteration: write tests first, share failures, let Claude fix. The interview pattern: ask Claude to question you before it builds. Fix interacting issues in one message, independent issues one at a time.',
+ note:'When the first result misses, give Claude something more concrete, not more adjectives. For format problems, show input and output examples. For behavior, write tests first, share the failures and let Claude fix them. When requirements are unclear, ask Claude to interview you before it builds. Fix issues that affect each other in one message; fix independent issues one at a time.',
+ flow:{n:[['a','Output not as wanted',0,1,'e'],['b','What is missing?',1,1,'d'],['c','Input/output examples',2,0,'s'],['d','Tests first, share fails',2,1,'s'],['e','Interview me first',2,2,'s'],['w','Wrong: vaguer adjectives',2,3,'h'],['f','Linked issues: 1 message',3,1,'s']],e:[['a','b'],['b','c','format'],['b','d','behavior'],['b','e','unknowns'],['b','w','wrong'],['d','f']]},
  code:[{t:'Prompt with concrete examples',lang:'text',src:`Convert dates to ISO 8601. Examples:
   "3/4/26"      -> "2026-03-04"
   "Mar 4, 2026" -> "2026-03-04"
@@ -3305,23 +3377,29 @@ paths:
  {t:'Interview pattern',lang:'text',src:`Before writing code, ask me questions about edge cases, error handling
 and constraints for this caching layer. Wait for my answers.`}]}],
 
-'3.6':[{t:'Worked example: Claude Code in CI',
- note:'-p (print) runs non-interactively. --output-format json with --json-schema returns machine-parseable results in structured_output. Review with a fresh session, not the one that wrote the code, and give the reviewer the prior findings so it does not re-report them.',
+'3.6':[{t:'Worked example: Claude Code in continuous integration (CI)',
+ note:'In continuous integration (CI) nobody is there to answer prompts, so run claude -p (print mode, non-interactive). --output-format json with --json-schema returns results a script can read from structured_output. Review with a fresh session, not the one that wrote the code: the author session shares the blind spots that produced the bugs. Give the reviewer the earlier findings so it does not report them again.',
+ flow:{n:[['a','Pull request opened',0,1,'e'],['b','claude -p --json-schema',1,1,'s'],['w','No -p: job hangs',1,2,'h'],['c','Which session reviews?',2,1,'d'],['d','Author: same blind spots',3,0,'h'],['e','Fresh + prior findings',3,1,'s'],['f','Issues via jq',3,2,'e']],e:[['a','b'],['a','w','wrong'],['b','c'],['c','d','author'],['c','e','fresh'],['e','f']]},
  code:[{t:'CI step',lang:'bash',src:`claude -p "Review this diff for bugs and security issues. Skip style nits." \\
   --output-format json \\
   --json-schema '{"type":"object","properties":{"issues":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"severity":{"type":"string"},"description":{"type":"string"}},"required":["file","line","severity","description"]}}},"required":["issues"]}' \\
   | jq '.structured_output.issues'`}]}],
 
 '4.1':[{t:'Worked example: explicit criteria cut false positives',
- note:'"Be conservative" does not change behavior. Name exactly what to report and what to skip, with severity levels. Disable or tighten the categories that create noise, because developer trust falls fast when false positives dominate.',
+ note:'Words like "be conservative" do not change what Claude reports, because they do not say what counts. Name exactly what to report and what to skip, with severity levels. Turn off or tighten the categories that create noise: when most findings are false alarms, developers stop reading them.',
+ flow:{n:[['a','Review prompt',0,1,'e'],['b','Criteria explicit?',1,1,'d'],['c','"Be conservative"',2,0,'h'],['c2','False alarms: ignored',3,0,'h'],['d','Report X, skip Y',2,1,'s'],['d2','Severity + 1-line fix',3,1,'s'],['d3','Developers act on it',3,2,'e']],e:[['a','b'],['b','c','vague'],['b','d','explicit'],['c','c2'],['d','d2'],['d2','d3']]},
  code:[{t:'Vague',lang:'text',src:`Review this code and flag any problems. Be conservative.`},
  {t:'Explicit',lang:'text',src:`Report ONLY: (1) bugs that cause wrong output or a crash, (2) security
 issues (injection, secrets). Skip: naming, formatting, minor refactors.
 For each, give file, line, severity (high/medium) and a one-line fix.
-If a comment contradicts the code, report it.`}]}],
+If a comment contradicts the code, report it.`}]},
+{t:'Big picture: Domain 4 extraction pipeline',
+ note:'Domain 4 in one picture. First decide synchronous or batch: if someone is waiting, call the Messages application programming interface (API) directly; if not, the Batches API costs half as much. Then the prompt: explicit criteria, a few hard examples, and a forced tool whose schema is the output shape. Validate both structure and sense; on failure, retry with the exact error. If the information is not in the document, retrying cannot help, so set null or route to a human.',
+ flow:{n:[['a','Extraction job',0,1,'e'],['q','Someone waiting?',1,1,'d'],['s','Messages API (sync)',2,0,'s'],['bt','Batch API: 50% off',2,2,'s'],['p','Rules, few-shot, tool',2,1,'s'],['v','Schema + sense ok?',3,1,'d'],['ok','Accept',3,0,'e'],['r','Retry with exact error',3,2,'s'],['h','Missing: null / human',3,3,'h']],e:[['a','q'],['q','s','yes'],['q','bt','no'],['s','p'],['bt','p'],['p','v'],['v','ok','yes'],['v','r','no'],['r','h','not in doc']]}}],
 
 '4.2':[{t:'Worked example: few-shot for ambiguous cases',
- note:'Two to four examples aimed at the hard, ambiguous cases do more than many easy ones. Show the reasoning for why one action beat the plausible alternative, so Claude generalizes to new patterns instead of copying. Include examples with missing or null fields.',
+ note:'Few-shot means showing a few worked examples inside the prompt. Two to four examples of the hard, ambiguous cases teach more than many easy ones. Include the reason one action beat the plausible alternative, so Claude learns the rule and applies it to new cases instead of copying surface patterns. Include examples where fields are missing or null.',
+ flow:{n:[['a','Ambiguous requests',0,1,'e'],['b','Which examples?',1,1,'d'],['c','Many easy examples',2,0,'h'],['c2','Fails on edge cases',3,0,'h'],['d','2-4 hard cases',2,1,'s'],['d2','Explain why A beat B',3,1,'s'],['d3','Generalizes to new cases',3,2,'e'],['e','Include null fields',2,2,'s']],e:[['a','b'],['b','c','wrong'],['b','d','right'],['b','e','also'],['c','c2'],['d','d2'],['d2','d3']]},
  code:[{t:'Examples inside the prompt',lang:'text',src:`<example>
 Input: "Charged twice, want my money back"
 Output: {"intent": "refund", "reason": "duplicate charge"}
@@ -3332,7 +3410,8 @@ Output: {"intent": "billing_question", "reason": "asks for explanation, not refu
 </example>`}]}],
 
 '4.3':[{t:'Worked example: structured output with tool use',
- note:'Define a tool whose input_schema is your output schema and force it with tool_choice, then read block.input. A schema guarantees valid syntax, not correct values, so semantic checks are still yours. Make fields nullable when the source may lack them (prevents invented values), and use enum plus "other" and a detail string for open categories. strict: true on the tool enforces the schema.',
+ note:'To get structured output, define a tool whose input_schema is the shape you want, force it with tool_choice, and read the tool_use block\'s input. The schema guarantees valid structure, not correct values, so you still check the values. Make a field nullable when the document might not contain it: a required, non-null field pushes Claude to invent a value. For open-ended categories use an enum with "other" plus a detail string. strict: true on the tool enforces the schema. Beyond the guide: some newer models reject forced tool_choice; there use auto plus strict tools, or output_config.format (JavaScript Object Notation (JSON) structured outputs).',
+ flow:{n:[['a','Extract an invoice',0,1,'e'],['b','Forced tool + schema',1,1,'s'],['o','enum + "other" + detail',1,2,'s'],['c','Field in the document?',2,1,'d'],['d','Fill the value',3,0,'e'],['e','null (nullable field)',3,1,'s'],['w','Required: invents value',3,2,'h']],e:[['a','b'],['b','o','categories'],['b','c'],['c','d','yes'],['c','e','no'],['c','w','wrong']]},
  code:[{t:'Python',lang:'python',src:`tool = {"name": "extract_invoice",
   "description": "Record the invoice fields found in the document.",
   "input_schema": {"type": "object", "properties": {
@@ -3349,20 +3428,24 @@ resp = client.messages.create(model=MODEL, max_tokens=1024, tools=[tool],
 data = next(b.input for b in resp.content if b.type == "tool_use")`}]}],
 
 '4.4':[{t:'Worked example: validate, retry with feedback',
- note:'Validate with a schema library, and on failure resend the document, the failed output and the specific error. Retrying helps with format and misplaced values. It cannot recover information that is not in the source, so stop retrying when the data is absent. Add a self-check field such as a stated total versus a computed total.',
- flow:{n:[['a','Extract',0,0,'s'],['b','Valid?',1,0,'d'],['c','Accept',2,0,'e'],['d','Retry: doc + bad output + exact error',1,1,'s'],['e','Information missing from source?',2,1,'d'],['f','Mark null / route to review',3,1,'h']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e'],['e','a','no: fixable'],['e','f','yes']]},
+ note:'Check every extraction with a schema library such as Pydantic. On failure, send back the document, the failed output and the exact error, so Claude knows precisely what to fix. Retrying fixes format mistakes and misplaced values, but it cannot create information that is not in the document; when the data is missing, stop retrying and set the field to null or send it to a human. A self-check field (stated total versus computed total) catches wrong values that still pass the schema.',
+ flow:{n:[['a','Extract fields',0,0,'e'],['b','Schema valid?',1,0,'d'],['c','Accept',2,0,'e'],['d','Retry: doc+output+error',1,1,'s'],['e','Info missing in source?',2,1,'d'],['f','null or human review',3,1,'h'],['w','Wrong: retry forever',3,2,'h']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e'],['e','f','yes'],['e','w','wrong'],['e','a','no: fixable']]},
  code:[{t:'Python with Pydantic',lang:'python',src:`from pydantic import ValidationError
-for attempt in range(3):
-    raw = extract(doc, feedback)
-    try:
-        return Invoice.model_validate(raw)
-    except ValidationError as e:
-        feedback = f"Previous output: {raw}\\nErrors: {e}\\nFix only these."
-return route_to_human(doc)`}]}],
+def extract_with_retry(doc, max_attempts=3):
+    feedback = None
+    for attempt in range(max_attempts):
+        raw = extract(doc, feedback)          # sends doc (+ feedback if any)
+        try:
+            return Invoice.model_validate(raw)
+        except ValidationError as e:
+            feedback = f"Previous output: {raw}\\nErrors: {e}\\nFix only these."
+    return route_to_human(doc)                # retry cannot add missing facts`}]}],
 
 '4.5':[{t:'Worked example: Message Batches API',
- note:'Batches cost 50% less and finish within 24 hours (often within an hour), with no latency guarantee, so use them for overnight or weekly jobs, never for blocking pre-merge checks. custom_id correlates each request with its result. They do not support multi-turn tool calling inside one request. Resubmit only the failed custom_ids.',
- code:[{t:'Python',lang:'python',src:`batch = client.messages.batches.create(requests=[
+ note:'The Message Batches application programming interface (API) costs 50% less but only promises results within 24 hours (often within an hour). That makes it right for overnight or weekly jobs and wrong for anything someone is waiting on, such as a pre-merge check. Give each request a custom_id: results come back in any order, so you match on it. One batch request cannot run a multi-turn tool-calling loop. Each result is succeeded, errored, canceled or expired (not processed within 24 hours); resubmit only the custom_ids that did not succeed.',
+ flow:{n:[['a','Many documents',0,1,'e'],['b','Someone waiting?',1,1,'d'],['w','Batch pre-merge: stalls',1,0,'h'],['c','Messages API (sync)',2,0,'s'],['d','Batch, custom_id each',2,1,'s'],['p','Poll until ended',2,2,'s'],['f','Result succeeded?',3,2,'d'],['s','Save by custom_id',3,1,'e'],['g','Resubmit failed IDs',3,3,'h']],e:[['a','b'],['b','w','wrong'],['b','c','yes'],['b','d','no'],['d','p'],['p','f'],['f','s','yes'],['f','g','no'],['g','p','retry']]},
+ code:[{t:'Python',lang:'python',src:`import time
+batch = client.messages.batches.create(requests=[
     {"custom_id": f"doc-{i}",
      "params": {"model": MODEL, "max_tokens": 1024,
                 "messages": [{"role": "user", "content": text}]}}
@@ -3371,6 +3454,7 @@ return route_to_human(doc)`}]}],
 while client.messages.batches.retrieve(batch.id).processing_status != "ended":
     time.sleep(60)                                   # poll
 
+retry_ids = []
 for r in client.messages.batches.results(batch.id):
     if r.result.type == "succeeded":
         save(r.custom_id, r.result.message)
@@ -3378,25 +3462,30 @@ for r in client.messages.batches.results(batch.id):
         retry_ids.append(r.custom_id)                # resubmit just these`}]}],
 
 '4.6':[{t:'Worked example: multi-pass and independent review',
- note:'A model reviewing its own output in the same session keeps its reasoning and is biased to approve it. Use a separate instance, and split large reviews into per-file passes plus a cross-file pass so depth stays consistent.',
- flow:{n:[['a','Per-file passes (parallel)',0,0,'s'],['b','Cross-file integration pass',1,0,'s'],['c','Independent reviewer instance (fresh context)',2,0,'s'],['d','Final report',3,0,'e']],e:[['a','b'],['b','c'],['c','d']]}}],
+ note:'A model checking its own work in the same session keeps its earlier reasoning, so it tends to agree with itself. A separate, fresh instance catches more than self-review instructions or extra extended thinking. For big reviews, run per-file passes plus one cross-file pass so every file gets the same depth. A verification pass can attach a self-reported confidence to each finding to route it for review (task 5.2 separately warns that self-reported confidence is a poor trigger for customer escalation).',
+ flow:{n:[['a','Code to review',0,1,'e'],['b','Who reviews?',1,1,'d'],['c','Same session self-check',2,0,'h'],['c2','Misses own mistakes',3,0,'h'],['d','Fresh instance',2,1,'s'],['d2','Per-file passes',3,1,'s'],['d3','Cross-file pass',3,2,'s'],['d4','Findings + confidence',3,3,'e']],e:[['a','b'],['b','c','wrong'],['b','d','right'],['c','c2'],['d','d2'],['d2','d3'],['d3','d4']]}}],
 
 '5.1':[{t:'Worked example: keep critical facts from being lost',
- note:'Long conversations summarized progressively lose exact figures, dates and IDs. Pin them in a stable "case facts" block outside the summary, put key findings at the start or end of the input (middle content is recalled less well), and trim bulky tool output to the fields you need.',
+ note:'Long conversations get summarized as they grow, and summaries blur exact amounts, dates and identifiers (IDs): "$640.00 for order #88421" becomes "a refund". Keep those in a pinned "case facts" block that is never summarized. Put key findings at the start or end of the input, because content in the middle is recalled less well. Trim bulky tool output down to the fields the reasoning needs.',
+ flow:{n:[['a','Long support chat',0,1,'e'],['b','How keep the facts?',1,1,'d'],['c','Rolling summary only',2,0,'h'],['c2','Amounts, IDs get blurred',3,0,'h'],['d','Pinned case-facts block',2,1,'s'],['d2','Key facts at start/end',3,1,'s'],['e','Trim tool output',2,2,'s'],['e2','Lean, exact context',3,2,'e']],e:[['a','b'],['b','c','wrong'],['b','d','right'],['b','e','also'],['c','c2'],['d','d2'],['e','e2']]},
  code:[{t:'Pinned facts block + trimmed tool output',lang:'python',src:`case_facts = """## Case facts (verbatim, do not summarize)
 customer: C-1042 | order: #88421 | amount: $640.00 | opened: 2026-11-03"""
 
 def trim(order):                      # keep only what reasoning needs
     return {k: order[k] for k in ("id", "status", "total", "return_by")}
 
-messages = [{"role": "user", "content": case_facts + "\\n" + user_msg}]`}]}],
+messages = [{"role": "user", "content": case_facts + "\\n" + user_msg}]`}]},
+{t:'Big picture: Domain 5 reliability in production',
+ note:'Domain 5 in one picture: four situations a production agent must handle, and the right response to each. A filling context window: pin key facts, trim tool output, compact. A failed subagent: retry, then report partial results and what went wrong. A request for a human or a policy gap: escalate with a structured summary. Conflicting sources: report both with attribution instead of choosing silently.',
+ flow:{n:[['a','Agent hits a problem',0,1,'e'],['c','Context window filling',1,0,'s'],['c2','Pin facts, trim, compact',2,0,'s'],['d','Subagent call failed',1,1,'s'],['d2','Retry, then partial+why',2,1,'s'],['e','Human asked / policy gap',1,2,'d'],['e2','Escalate with summary',2,2,'h'],['f','Sources disagree',1,3,'s'],['f2','Report both, cite each',2,3,'s']],e:[['a','c'],['a','d'],['a','e'],['a','f'],['c','c2'],['d','d2'],['e','e2'],['f','f2']]}}],
 
 '5.2':[{t:'Worked example: when to escalate',
- note:'Escalate on explicit customer request for a human (immediately, without investigating first), on a policy gap or exception, or when you cannot make progress. Do not escalate on sentiment alone or on self-reported confidence, which are unreliable. With multiple matches, ask for identifiers instead of guessing.',
- flow:{n:[['a','Customer message',0,1,'e'],['b','Asks for a human?',1,0,'d'],['c','Escalate now',2,0,'h'],['d','Policy gap or exception?',1,1,'d'],['e','Multiple matches?',1,2,'d'],['f','Ask for identifier',2,2,'s'],['g','Resolve autonomously',2,3,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','c','yes'],['d','e','no'],['e','f','yes'],['e','g','no']]}}],
+ note:'Escalate to a human when the customer asks for one (right away, without investigating first), when policy does not cover the case, or when you cannot make progress. Do not escalate on sentiment alone or on the model\'s own confidence: both are unreliable signals. If several records match, ask for an identifier instead of guessing. For a frustrated customer with a solvable issue, acknowledge the frustration, offer to fix it, and escalate only if they ask for a human again.',
+ flow:{n:[['a','Customer message',0,0,'e'],['w','Mood or own confidence',0,1,'h'],['b','Asks for a human?',1,0,'d'],['c','Escalate now',2,0,'h'],['d','Policy gap/exception?',1,1,'d'],['e','Multiple matches?',1,2,'d'],['f','Ask for an identifier',2,2,'s'],['g','Acknowledge + resolve',1,3,'e']],e:[['a','b'],['a','w','not a trigger'],['b','c','yes'],['b','d','no'],['d','c'],['d','e','no'],['e','f','yes'],['e','g','no']]}}],
 
 '5.3':[{t:'Worked example: errors that propagate usefully',
- note:'A subagent should first retry transient faults locally, then return a structured failure: what it tried, what it got, partial results and alternatives. The coordinator continues with what it has and annotates the gap. Never swallow the error as "success", and never kill the whole workflow for one failed branch.',
+ note:'When a subagent hits an error, it first retries temporary faults itself. If it still fails, it returns a structured report: what it tried, what went wrong, any partial results and possible alternatives. The coordinator continues with what it has and marks the gap in its answer. Two wrong reactions: reporting the failure as "success" (the gap becomes invisible) and stopping the whole job because one branch failed.',
+ flow:{n:[['a','Subagent call fails',0,1,'e'],['b','Retry locally: fixed?',1,1,'d'],['c','Continue normally',2,0,'e'],['d','Return structured fail',2,1,'s'],['w','Wrong: report "success"',2,2,'h'],['w2','Wrong: abort whole job',2,3,'h'],['e','Coordinator notes gap',3,1,'s'],['f','Partial answer, flagged',3,2,'e']],e:[['a','b'],['b','c','yes'],['b','d','no'],['b','w','wrong'],['b','w2','wrong'],['d','e'],['e','f']]},
  code:[{t:'Subagent failure report',lang:'json',src:`{"status": "partial",
  "failure_type": "timeout",
  "attempted": "search 'AI music licensing 2026'",
@@ -3405,7 +3494,8 @@ messages = [{"role": "user", "content": case_facts + "\\n" + user_msg}]`}]}],
  "alternatives": ["narrow the query", "try a different source"]}`}]}],
 
 '5.4':[{t:'Worked example: exploring a large codebase',
- note:'Long exploration fills the context window and quality drifts. Delegate discovery to an Explore subagent so only conclusions return, keep a scratchpad file of key findings, write a manifest so a crashed run can resume, and use /compact when the window fills.',
+ note:'Reading a large codebase in the main conversation fills the context window, and answer quality drifts as it fills. Let an Explore subagent do the reading so only its conclusions come back. Keep key findings in a scratchpad file, write a manifest of finished and pending parts so a crashed run can resume, and use /compact when the window gets full.',
+ flow:{n:[['a','Explore big codebase',0,1,'e'],['b','Where does reading run?',1,1,'d'],['c','Main chat, every file',2,0,'h'],['c2','Context fills, drifts',3,0,'h'],['d','Explore subagent',2,1,'s'],['d2','Notes in scratchpad',3,1,'s'],['d3','Manifest for resume',3,2,'s'],['d4','/compact when full',3,3,'e']],e:[['a','b'],['b','c','wrong'],['b','d','right'],['c','c2'],['d','d2'],['d2','d3'],['d3','d4']]},
  code:[{t:'scratchpad.md',lang:'markdown',src:`# Scratchpad
 - Auth entry: src/auth/session.ts (verifyToken)
 - Callers of verifyToken: api/middleware.ts, jobs/refresh.ts
@@ -3413,11 +3503,12 @@ messages = [{"role": "user", "content": case_facts + "\\n" + user_msg}]`}]}],
  {t:'manifest.json for crash recovery',lang:'json',src:`{"completed": ["auth", "billing"], "pending": ["notifications"], "findings_file": "scratchpad.md"}`}]}],
 
 '5.5':[{t:'Worked example: confidence-based review routing',
- note:'Raw model confidence must be calibrated against a labeled set before you trust it. Route low-confidence and high-stakes fields to humans, and sample a stratified slice of the high-confidence output (by document type and field) to catch silent errors that an overall accuracy number hides.',
- flow:{n:[['a','Extraction + field confidence',0,1,'e'],['b','Calibrated confidence high?',1,1,'d'],['c','Human review queue',2,0,'h'],['d','Auto-accept',2,1,'s'],['e','Stratified random sample to audit',3,1,'h']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','e','sample']]}}],
+ note:'A model\'s raw confidence score means little until you check it against a labeled set (calibration). Send low-confidence extractions, and ambiguous or contradictory source documents, to human reviewers, so their limited time goes where it matters. Also audit a stratified random sample of the high-confidence output (spread across document types and fields): a good overall accuracy number can hide one field that is silently wrong.',
+ flow:{n:[['a','Field + confidence',0,1,'e'],['b','Calibrated score high?',1,1,'d'],['w','Trust raw score',1,2,'h'],['w2','Silent errors slip by',2,2,'h'],['c','Human review queue',2,0,'h'],['d','Auto-accept',2,1,'s'],['e','Audit stratified sample',3,1,'h']],e:[['a','b'],['a','w','wrong'],['w','w2'],['b','c','no'],['b','d','yes'],['d','e','sample']]}}],
 
 '5.6':[{t:'Worked example: provenance and conflicting sources',
- note:'Keep each claim bound to its source, including the publication date, so a 2019 and a 2026 figure are not read as a contradiction. When sources conflict, report both with attribution rather than silently choosing, and list coverage gaps explicitly.',
+ note:'Keep every claim tied to its source, including the publication date, so a 2019 figure and a 2026 figure are not mistaken for a contradiction. When sources really conflict, report both with attribution instead of silently picking one, and list coverage gaps explicitly.',
+ flow:{n:[['a','Two sources disagree',0,1,'e'],['b','Same date and scope?',1,1,'d'],['c','Different years: note it',2,0,'s'],['d','Report both, attributed',2,1,'s'],['w','Wrong: silently pick one',2,2,'h'],['e','List coverage gaps',3,1,'e']],e:[['a','b'],['b','c','no'],['b','d','yes'],['b','w','wrong'],['c','e'],['d','e']]},
  code:[{t:'Claim-to-source record',lang:'json',src:`{"claim": "Market size is $4.1B",
  "source": {"name": "Report A", "url": "...", "published": "2026-02"},
  "conflicts_with": {"claim": "$3.6B", "source": "Report B", "published": "2024-09",

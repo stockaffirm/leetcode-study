@@ -339,7 +339,7 @@ N("Capability selection",
       P("Research for deep multi-source investigation with citations; web search in chat for quick current lookups")),
     N("Capability layers <small>platform module</small>",
       P("Projects carry context"),
-      P("Skills define procedures; they live at the account level and Claude invokes them automatically when relevant"),
+      P("Skills define procedures; they live at the account level and Claude invokes them automatically when relevant, matching on each Skill's name and description; Skills need code execution turned on <small>help center</small>"),
       P("Code Execution verifies computations"),
       P("Memory persists continuity across sessions"),
       R("The layers are independent and combine as the task needs")),
@@ -396,7 +396,7 @@ N("Model and effort selection",
 N("Context and memory management",
   P("Guide: applying context and memory management to long or multi-session work, including when to restart, summarize, persist to a Project or rely on memory, and maintaining memory quality through review, edits, deletions and incognito chats"),
   N("Knowledge",
-    P("Every conversation has a working memory budget; near the limit claude.ai summarizes earlier messages, on paid plans with Code Execution enabled, so early instructions lose force <small>platform module</small>"),
+    P("Every conversation has a working memory budget; near the limit claude.ai summarizes earlier messages, on paid plans with Code Execution enabled, so early instructions lose force <small>platform module, help center</small>"),
     N("Signs of degradation",
       P("Claude stops following instructions it followed earlier"),
       P("Responses ignore earlier decisions"),
@@ -406,10 +406,11 @@ N("Context and memory management",
       P("Summarize: carry decisions, work in progress and open questions into a new conversation"),
       P("Persist: save to Memory or the Project knowledge base")),
     N("Memory controls",
-      P("Project-scoped Memory keeps each Project's memory separate"),
-      P("Incognito keeps a standalone chat out of history and Memory but does not override organizational retention"),
+      P("Project-scoped Memory: each Project has its own memory; a Project chat also uses your non-Project account memory unless you turn off use account memory for that Project <small>help center</small>"),
+      P("Incognito keeps a chat out of history and Memory but does not override organizational retention; on Team and Enterprise it still follows retention policies and appears in organizational exports <small>help center</small>"),
       P("Review memory at least monthly for active users, delete or update stale entries, and export before major changes <small>configuration module</small>"),
-      P("On Enterprise, Owners and Primary Owners control org-wide memory; Team plans have no org-level memory controls <small>governance module</small>")),
+      P("On Team and Enterprise, owners turn memory on or off for the whole organization; they cannot view or edit a member's memories. Some prep course text says Team plans lack org-level memory controls; the current help center says owners of both plans control it <small>help center</small>"),
+      P("You can view, edit and delete memory in settings, or tell Claude in chat to remember, change or forget something <small>help center</small>")),
     P("Usage limits run on a short rolling session window plus weekly limits on paid plans, with a separate weekly pool for the highest tier")),
   N("Skills",
     R("Restart from a summary when a long session drifts, rather than re-pasting the framework or changing model"),
@@ -546,7 +547,7 @@ N("Project configuration",
     N("Four configuration mechanisms <small>configuration module</small>",
       P("Standing instructions: behavior, not facts, such as tone, format defaults and verification habits"),
       P("Knowledge base: facts and reference, not behavior"),
-      P("Skills: repeatable procedures, built at the account level under Customize and reused across Projects"),
+      P("Skills: repeatable procedures, added at the account level in settings and reused across Projects; Claude loads one when its description matches the request <small>help center</small>"),
       P("Scoped Memory: continuity within the Project, isolated from other Projects")),
     N("Instruction, knowledge or Skill",
       P("Always cite sources is an instruction"),
@@ -804,7 +805,8 @@ N("Exam content outline. Domain weights",
     P("Domain 4. Workflow Design and Integration, <b>18 percent</b>"),
     P("Domain 5. Configuration and Knowledge Management, <b>15 percent</b>"),
     P("Domain 6. Responsible Use, Data Protection, and Governance, <b>17 percent</b>"),
-    P("Total 100 percent")),
+    P("Total 100 percent"),
+    P("Approximate scored items out of 60, derived from the weights, not stated by the guide: domain 1 about 9, domain 2 about 12, domain 3 about 9, domain 4 about 11, domain 5 about 9, domain 6 about 10")),
   N("Current exam through December 6, seven domains",
     P("Output Evaluation and Validation 21 percent"),
     P("Workflow Integration and Solution Design 16 percent"),
@@ -960,7 +962,19 @@ N("Domains at a glance and where to study them",
   P("Capability, Model, and Context Selection: platform and model foundations module, Claude 101 lessons on projects, artifacts, skills, connectors and research"),
   P("Workflow Design and Integration: workflow integration module, Cowork course, AI Fluency Delegation lessons"),
   P("Configuration and Knowledge Management: configuration module, troubleshooting module, Claude 101 projects and skills lessons"),
-  P("Responsible Use, Data Protection, and Governance: governance module, Cowork safety lesson, AI Fluency Diligence lesson"))
+  P("Responsible Use, Data Protection, and Governance: governance module, Cowork safety lesson, AI Fluency Diligence lesson")),
+
+N("The four Ds mapped to the 21 objectives",
+  P("The guide says the four AI Fluency competencies underpin objectives in every domain but does not map them; this mapping is a study aid. Only Delegation (objective 4.2 and the delegation limits in 6.1) and Diligence (6.3) are named in objective text"),
+  N("Delegation: deciding what you do, what you do with Claude, and what Claude handles",
+    P("3.1 capability selection, 3.2 model and effort selection, 4.1 end-to-end workflows, 4.2 delegation and workflow redesign, 4.3 repeatable workflow design, 6.1 use-case appropriateness")),
+  N("Description: telling Claude clearly what you want, how to approach it and how to behave",
+    P("1.1 prompt construction, 1.2 decomposition and sequencing, 1.3 prompt diagnosis, 5.1 Project configuration, 5.3 persistent-instruction design, 4.4 capability communication to people")),
+  N("Discernment: evaluating what Claude produces, how it got there and how it behaves",
+    P("2.1 fitness for purpose, 2.2 hallucination detection, 2.4 output adaptation, 3.3 context and memory management, 5.2 connector and knowledge management, 5.4 configuration degradation")),
+  N("Diligence: taking responsibility for AI-assisted work",
+    P("2.3 review depth and escalation, 6.2 data protection, 6.3 policy, ethics and diligence, plus the accountability thread in every domain")),
+  R("Exam reasoning pattern: Description fixes a vague request, Discernment catches a bad output, Delegation decides who does each step, Diligence decides what must be verified, disclosed or protected before use"))
 ]};
 
 const A_SAMPLES={t:"Sample questions",c:[
@@ -3676,7 +3690,8 @@ N("Certificate of completion <small>L14</small>",
 // Product features named here (Projects, Artifacts, connectors, memory, incognito, Skills) follow the exam guide wording.
 const A_EX={
 '1.1':[{t:'Worked example: a prompt with the parts that matter',
- note:'A strong first prompt states the role, the context Claude does not have by default (audience, situation, source material), the task, constraints, and the output format. Missing context is the most common reason a first answer is generic.',
+ note:'A good first prompt has five parts: who Claude should be (the role), the background it cannot know (audience, situation, source material), the task, the limits (length, tone, what must be included), and the output format. Missing background is the most common reason an answer comes back generic. When that happens, add the missing context instead of starting from scratch.',
+ flow:{n:[['a','Task for Claude',0,1,'e'],['b','Add role and context',1,1,'s'],['c','Task, limits, format',2,1,'s'],['d','Answer generic?',3,1,'d'],['e','Use the draft',4,0,'e'],['f','Add the missing context',4,2,'s']],e:[['a','b'],['b','c'],['c','d'],['d','e','no'],['d','f','yes'],['f','b','retry']]},
  code:[{t:'Weak',lang:'text',src:`Write something about our new return policy.`},
  {t:'Strong',lang:'text',src:`Role: You are a customer-communications writer for a mid-size online retailer.
 Context: Our return window changes from 30 to 45 days on 1 March. Audience: existing
@@ -3690,72 +3705,89 @@ Output format: Subject line, then the email body in plain text.
 </policy>`}]}],
 
 '1.2':[{t:'Worked example: breaking a big deliverable into stages',
- note:'Large or multi-part work goes better as a sequence: each stage has its own prompt and a checkpoint where you review before moving on. Choose the strategy by task type (research, analysis, writing), and keep a Project for work that spans many requests.',
- flow:{n:[['a','Big deliverable: board briefing',0,1,'e'],['b','Stage 1: outline and open questions',1,1,'s'],['c','Review checkpoint',2,1,'d'],['d','Stage 2: draft sections from the outline',3,1,'s'],['e','Review checkpoint',4,1,'d'],['f','Stage 3: polish and tailor to audience',5,1,'s'],['g','Fix the stage, not the whole thing',3,3,'h']],e:[['a','b'],['b','c'],['c','d','ok'],['c','g','gaps'],['d','e'],['e','f','ok'],['g','b','retry']]}}],
+ note:'Split a big piece of work into stages. Each stage gets its own prompt and a review checkpoint before you move on, so one misunderstanding does not spread into everything after it. Check the foundation (the outline or the extracted facts) before drafting from it. If a checkpoint fails, fix that stage only, not the whole thing. Adjust by task type: strict criteria for analysis, sources and citations for research, audience and format for drafting, loose rules for brainstorming. Use a Project for work that spans many chats.',
+ flow:{n:[['a','Big deliverable',0,1,'e'],['b','Stage 1: outline',1,1,'s'],['c','Outline right?',2,1,'d'],['d','Stage 2: draft sections',3,1,'s'],['e','Draft right?',4,1,'d'],['f','Stage 3: polish, deliver',5,1,'e'],['g','Fix that stage only',3,2,'h']],e:[['a','b'],['b','c'],['c','d','yes'],['c','g','gaps'],['d','e'],['e','f','yes'],['e','g','gaps'],['g','b','redo']]}}],
 
 '1.3':[{t:'Worked example: diagnosing a prompt that underperformed',
- note:'When an answer misses, ask what the prompt failed to specify before blaming the tool. Typical causes: missing context, an ambiguous instruction, an absent constraint, or the wrong approach for the task type. Iterate when the direction is right and details are off. Restart when the conversation is cluttered or the goal changed.',
- flow:{n:[['a','Output is not what you wanted',0,1,'e'],['b','What was missing from the prompt?',1,1,'d'],['c','Context: add background and sources',2,0,'s'],['d','Ambiguity: say what you actually mean',2,1,'s'],['e','Constraint: length, tone, format, limits',2,2,'s'],['f','Wrong strategy: change approach',2,3,'s'],['g','Iterate or restart?',3,1,'d'],['h','Direction right: refine in place',4,0,'s'],['i','Cluttered or goal changed: restart with a clean brief',4,2,'s']],e:[['a','b'],['b','c'],['b','d'],['b','e'],['b','f'],['c','g'],['d','g'],['e','g'],['g','h','close'],['g','i','off track']]}}],
+ note:'When an answer misses, first ask what the prompt left out: background, a clear meaning, or a limit. Change one thing at a time so you can tell what helped. Then choose: keep refining if the answer is close; restart with a short summary if the chat is long, messy or the goal changed; switch approach (for example code execution for arithmetic, research for current facts, or a different model) if the same kind of error keeps coming back. If several rounds stop helping, edit the text yourself.',
+ flow:{n:[['a','Answer missed',0,1,'e'],['b','What was missing?',1,1,'d'],['c','Add background',2,0,'s'],['d','Clarify the ask',2,1,'s'],['e','Add a limit',2,2,'s'],['f','What happened next?',3,1,'d'],['g','Refine in place',4,0,'s'],['h','Restart with a summary',4,1,'s'],['i','Change feature or model',4,2,'h']],e:[['a','b'],['b','c'],['b','d'],['b','e'],['c','f'],['d','f'],['e','f'],['f','g','close'],['f','h','messy'],['f','i','repeats']]}}],
 
 '2.1':[{t:'Worked example: grading an output as ready, revise, or human correction',
- note:'Check an output against its requirements and sources: accuracy, completeness, relevance and fit for the audience. Then classify it: ready to use, needs revision (you can steer Claude to fix it), or needs human correction (judgment, facts or accountability Claude cannot supply).',
- flow:{n:[['a','Claude output',0,1,'e'],['b','Matches requirements and sources?',1,1,'d'],['c','Fixable by clearer instructions?',2,2,'d'],['d','Ready to use',2,0,'s'],['e','Requires revision: re-prompt',3,2,'s'],['f','Requires human correction',3,3,'h']],e:[['a','b'],['b','d','yes'],['b','c','no'],['c','e','yes'],['c','f','no']]},
+ note:'Check an output against three things: what you asked for, the source material, and normal professional standards (units on numbers, reasons behind recommendations, citations you can find). Look for accuracy, completeness (missing parts are harder to notice than wrong ones), relevance, and fit for where it will be used. Then sort it: ready to use, needs revision (a clearer prompt can fix it), or needs a human to correct it (judgment, facts or accountability Claude cannot provide).',
+ flow:{n:[['a','Claude output',0,1,'e'],['b','Meets needs and sources?',1,1,'d'],['d','Ready to use',2,0,'e'],['c','Fixable by re-prompt?',2,2,'d'],['f','Human corrects it',3,2,'h'],['e','Revise: re-prompt',3,3,'s']],e:[['a','b'],['b','d','yes'],['b','c','no'],['c','f','no'],['c','e','yes'],['e','b','check again']]},
  code:[{t:'Review checklist',lang:'text',src:`Accurate?    every figure and claim traced to the source
 Complete?    all asked-for parts present, nothing silently dropped
 Relevant?    answers the question for this audience
-Fit?         tone, length and format match where it will be used`}]}],
+Fit?         tone, length and format match where it will be used
+Standards?   units, stated reasoning, locatable citations
+Verdict:     ready to use / requires revision / requires human correction`}]}],
 
 '2.2':[{t:'Worked example: catching invented content',
- note:'Claude can produce confident specifics that are not real: fake citations, invented numbers, plausible quotes. Look for details that sound precise but have no source, internal contradictions, and one-sided framing. Verify by opening the source, checking the citation exists and says that, and confirming independently before the output is used.',
- flow:{n:[['a','Output contains a specific claim',0,1,'e'],['b','Source provided and checked?',1,1,'d'],['c','Citation exists and supports it?',2,2,'d'],['d','Safe to use',2,0,'s'],['e','Independent confirmation',3,2,'s'],['f','Remove or flag as unverified',3,3,'h']],e:[['a','b'],['b','d','yes'],['b','c','no'],['c','e','yes'],['c','f','no']]},
- code:[{t:'Prompt that helps you verify',lang:'text',src:`List every factual claim in your answer. For each, give the source you used from the
+ note:'Claude can sometimes produce confident details that are not real: made-up citations, invented numbers, plausible quotes. Be most careful with very precise details (exact percentages, named experts, direct quotes), because precision feels trustworthy. A citation being there does not prove it is right: open the source yourself and confirm the passage exists and says this. Asking Claude whether it is sure is not independent checking (exam guide sample question 1, option C). Remove or flag only what you cannot confirm, and keep what checks out.',
+ flow:{n:[['a','Exact claim or citation',0,1,'e'],['b','Source you can open?',1,1,'d'],['c','Open it yourself',2,1,'s'],['d','Passage says this?',3,1,'d'],['e','Keep it',4,1,'e'],['f','Remove or flag it',2,2,'h']],e:[['a','b'],['b','c','yes'],['b','f','no'],['c','d'],['d','e','yes'],['d','f','no']]},
+ code:[{t:'Prompt that makes checking faster (you still open each source yourself)',lang:'text',src:`List every factual claim in your answer. For each, give the source you used from the
 documents I attached, or write "no source". Do not add outside facts.`}]}],
 
 '2.3':[{t:'Worked example: how much checking does this deserve?',
- note:'Match review depth to the consequence of an error and who will see it. An internal brainstorm needs a skim. An external client deliverable or anything touching money, legal, safety or people needs independent verification of the key facts and a named human who is accountable. Claude assists; the person who sends it owns it.',
- flow:{n:[['a','AI-assisted work product',0,1,'e'],['b','Consequence if wrong?',1,1,'d'],['c','Low, internal draft: skim',2,0,'s'],['d','Medium: check key facts and numbers',2,1,'s'],['e','High or external: independent verification + named owner',2,2,'h']],e:[['a','b'],['b','c','low'],['b','d','medium'],['b','e','high']]}}],
+ note:'Match how hard you check to how bad a mistake would be and who will see it. An internal brainstorm needs a quick skim. A medium-stakes item needs its key facts and numbers checked. Anything external, or touching money, legal, safety or people, needs independent checking and a named person who owns it; if you cannot verify it yourself, escalate to an expert. Claude helps, but the person who sends the work is responsible for it.',
+ flow:{n:[['a','AI-assisted work',0,1,'e'],['b','Cost if it is wrong?',1,1,'d'],['c','Skim it',2,0,'s'],['d','Check key facts',2,1,'s'],['e','Verify independently',2,2,'h'],['f','Able to verify it?',3,2,'d'],['g','Owner signs off',4,1,'e'],['h','Escalate to an expert',4,3,'h']],e:[['a','b'],['b','c','low'],['b','d','medium'],['b','e','high'],['e','f'],['f','g','yes'],['f','h','no']]}}],
 
 '2.4':[{t:'Worked example: picking the right output form',
- note:'Choose the form from the audience and where it will be used: a short inline answer for a quick question, an Artifact for a document or app you will iterate on, structured data when another tool consumes it, and code-executed results when a calculation must be exact. Do not trust mental arithmetic from a language model; have it compute with code.',
- flow:{n:[['a','What will this be used for?',0,2,'e'],['b','Quick answer',1,0,'s'],['c','Document, page or tool to iterate on',1,1,'s'],['d','Feed another system',1,2,'s'],['e','Exact numbers, totals, statistics',1,3,'s'],['bb','Inline reply',2,0,'s'],['cc','Artifact',2,1,'s'],['dd','Structured data (table, JSON)',2,2,'s'],['ee','Code-executed analysis',2,3,'s']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','bb'],['c','cc'],['d','dd'],['e','ee']]}}],
+ note:'Pick the output form from who will use it and where: a short reply in chat for a quick question, an Artifact for a document or tool you will keep revising, structured data (a table or JSON, JavaScript Object Notation) when another tool will read it, code-executed analysis when numbers must be exact, and a Skill-made file (Word, Excel, PowerPoint or PDF, Portable Document Format) for a finished document. Then tailor it: executives get the decision and impact first, working teams get the detail, outside readers get only what may be shared. Do not trust math written in prose; have Claude run it as code and still sanity-check the logic.',
+ flow:{n:[['a','What is it for?',0,1,'e'],['b','Quick reply: chat',1,0,'s'],['c','To revise: Artifact',1,1,'s'],['d','Table/JSON or run code',1,2,'s'],['e','Office file: Skill',1,3,'s'],['g','Tailor to the audience',2,1,'h'],['h','Numbers look right?',3,1,'d'],['i','Deliver',4,1,'e']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','g'],['c','g'],['d','g'],['e','g'],['g','h'],['h','i','yes'],['h','g','no: recompute']]}}],
 
 '3.1':[{t:'Worked example: choosing the right capability',
- note:'Start from the task, then pick the combination: chat for one-off thinking, a Project for recurring work with shared context, Artifacts for things you build and revise, research for questions needing cited sources, code-executed analysis for data and exact math, Skills for repeatable formatted outputs, connectors for your own documents and mail, memory for lasting preferences.',
+ note:'Start from what the task needs, then pick the feature or combination: plain chat for one-off thinking, a Project for recurring work with shared background, an Artifact for something you build and revise, research for questions that need cited sources (web search for a single current fact), code execution for data and exact math, a Skill for a repeatable procedure or fixed format, a connector for live sources such as Google Drive, Gmail and calendar, and memory for continuity across chats. Many tasks need more than one.',
+ flow:{n:[['a','What does the task need?',0,1,'e'],['b','One-off thinking',1,0,'d'],['c','Recurring work',1,1,'d'],['d','Something to build',1,2,'d'],['e','Facts, data, live files',1,3,'d'],['f','Plain chat',2,0,'s'],['g','Project + memory',2,1,'s'],['h','Artifact or Skill',2,2,'s'],['i','Research/code/connector',2,3,'s']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','f'],['c','g'],['d','h'],['e','i']]},
  code:[{t:'Task to capability',lang:'text',src:`Summarize last quarter from a spreadsheet   code-executed analysis (exact numbers)
 Weekly status report in a fixed template     Project + Skill (same output every week)
 Answer a question using Drive documents      connector to Drive
 Market scan with sources                     research
-Quick rewrite of one paragraph               plain chat`}]}],
+Quick rewrite of one paragraph               plain chat
+Client one-pager the team will revise        Artifact
+Recurring client work with stable context    Project (scoped memory keeps clients apart)`}]}],
 
 '3.2':[{t:'Worked example: model tier and effort for the job',
- note:'Match the tier and effort to complexity and stakes. A faster, lower-cost option is the right choice for simple, high-volume or low-stakes work. Use the most capable tier and more effort for hard reasoning, ambiguous problems or high-stakes output. Be ready to defend the choice against the alternatives.',
- flow:{n:[['a','Task',0,1,'e'],['b','Complex reasoning or high stakes?',1,1,'d'],['c','More capable tier, higher effort',2,0,'s'],['d','Simple, repetitive, or speed matters',2,2,'d'],['e','Faster, lower-cost tier, low effort',3,2,'s'],['f','Middle tier, medium effort',3,3,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e','yes'],['d','f','no']]}}],
+ note:'Match the model tier and effort level to how hard and how important the task is. Use the faster, cheaper tier for simple, high-volume or low-risk work, and the most capable tier with more effort for hard reasoning, unclear problems or high-stakes output. Be ready to explain why you did not pick the other options. If spot checks show errors, fix the prompt first, then move up a tier: a stronger model does not fix a vague prompt, outdated knowledge or the wrong memory. Prep-course tier names: Haiku (fastest, routine volume), Sonnet (most everyday professional work), Opus (complex, high-stakes judgment).',
+ flow:{n:[['a','Task',0,1,'e'],['b','Hard or high stakes?',1,1,'d'],['c','Top tier, more effort',2,0,'s'],['d','Simple, high volume?',2,2,'d'],['e','Fast tier, low effort',3,2,'s'],['f','Middle tier, medium',3,3,'s'],['g','Spot checks pass?',4,2,'d'],['h','Keep the fast tier',5,1,'e'],['i','Fix prompt, then tier up',5,3,'h']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e','yes'],['d','f','no'],['e','g'],['g','h','yes'],['g','i','no']]},
+ code:[{t:'Defending the choice',lang:'text',src:`Task: tag 2,000 survey comments against a fixed five-label rubric.
+Choice: the fastest, lowest-cost tier.
+Why not the most capable tier: the rubric is unambiguous, volume is high, a
+mis-tag is cheap and caught in a spot check; extra capability buys little.
+When I would switch up: labels need nuanced judgment, or spot checks show
+shallow errors that better prompting did not fix.`}]}],
 
 '3.3':[{t:'Worked example: managing long and multi-session work',
- note:'Very long chats drift and carry stale detail. Restart when the topic changed or answers degrade, and carry over a short summary. Put stable material (instructions, reference documents) in a Project so every chat starts with it. Rely on memory for lasting preferences, review and clean it, and use incognito chats for conversations that should leave nothing behind.',
- flow:{n:[['a','Work continues across days',0,1,'e'],['b','Stable reference material?',1,1,'d'],['c','Persist to a Project',2,0,'s'],['d','Chat getting long or drifting?',2,2,'d'],['e','Summarize, restart with the summary',3,2,'s'],['f','Sensitive one-off topic?',3,3,'d'],['g','Use an incognito chat',4,3,'s']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','e','yes'],['d','f','no'],['f','g','yes']]},
+ note:'Very long chats drift and carry old details. Restart when the topic changes or answers get worse, and bring a short summary with you. Put material that stays the same (instructions, reference documents) in a Project so every chat starts with it. Memory carries context across chats: review, edit or delete entries so stale ones do not steer answers, and use one Project per client so their memory stays separate. Incognito chats stay out of chat history and memory, but company retention rules and exports still apply, so incognito never makes confidential data safe to upload.',
+ flow:{n:[['a','Work spans days',0,1,'e'],['b','Stable reference?',1,1,'d'],['c','Put it in a Project',2,0,'s'],['i','Review memory entries',3,0,'s'],['d','Chat long or drifting?',2,2,'d'],['e','Restart with a summary',3,1,'s'],['f','Sensitive one-off?',3,3,'d'],['g','Incognito: no memory',4,2,'s'],['h','Data rules still apply',5,2,'h']],e:[['a','b'],['b','c','yes'],['b','d','no'],['c','i'],['d','e','yes'],['d','f','no'],['f','g','yes'],['g','h']]},
  code:[{t:'Handoff summary prompt',lang:'text',src:`Summarize this conversation for a fresh chat: decisions made, open questions,
 the final requirements, and any numbers I confirmed. Keep it under 200 words.`}]}],
 
 '4.1':[{t:'Worked example: an end-to-end deliverable',
- note:'A research and planning deliverable moves through stages, each with its own check: pin down requirements, research with cited sources, analyze data through code execution, then synthesize into an actionable plan. Verify sources and numbers before they flow into the final plan.',
- flow:{n:[['a','Requirements: goal, audience, decision needed',0,1,'s'],['b','Research with cited sources',1,1,'s'],['c','Check the sources',2,1,'d'],['d','Data analysis via code execution',3,1,'s'],['e','Synthesize into an action plan',4,1,'s'],['f','Review before it goes out',5,1,'h']],e:[['a','b'],['b','c'],['c','d','sources hold up'],['c','b','fix gaps'],['d','e'],['e','f']]}}],
+ note:'A research-and-planning deliverable moves through stages, each with its own check: pin down the requirements (goal, audience, decision needed), research with cited sources, analyze the data with code execution, then turn it into an action plan. If sources or numbers do not hold up, go back one stage and fix them before they flow into the plan. A person reviews it before it goes out.',
+ flow:{n:[['a','Pin down requirements',0,1,'e'],['b','Research, cite sources',1,1,'s'],['c','Sources hold up?',2,1,'d'],['d','Analyze data with code',3,1,'s'],['e','Numbers check out?',4,1,'d'],['f','Write the action plan',5,1,'s'],['g','Human review, then send',6,1,'h']],e:[['a','b'],['b','c'],['c','d','yes'],['c','b','fix gaps'],['d','e'],['e','f','yes'],['e','d','recheck'],['f','g']]}}],
 
 '4.2':[{t:'Worked example: who does each step?',
- note:'Use delegation criteria on each step of a workflow: how reversible is it, how high are the stakes, does it need human judgment or empathy, and who is accountable. Assign each step to AI to execute, a human to retain, or AI to draft with human review. Over-delegation is giving Claude a step that needs a person.',
- code:[{t:'Customer complaint workflow',lang:'text',src:`Step                              Reversible  Stakes  Judgment/empathy  Assign
-Classify the complaint            yes         low     no                AI executes
-Draft first reply                 yes         medium  some              AI drafts, human reviews
-Offer a refund over the limit     no          high    yes               Human retains
-Call an upset customer back       n/a         high    yes (empathy)     Human retains
-Log the outcome                   yes         low     no                AI executes`}]}],
+ note:'For each step in a workflow, ask four questions: can it be undone, how high are the stakes, does it need human judgment or empathy, and who is accountable. Then assign it: AI does it, AI drafts and a human reviews, or a human keeps it. Over-delegation means handing Claude a step that needs a person, often because the earlier steps went well. Responsibility never moves to the tool.',
+ flow:{n:[['a','One workflow step',0,1,'e'],['b','Reversible, low stakes?',1,1,'d'],['c','AI executes',2,0,'s'],['d','Needs judgment/empathy?',2,2,'d'],['f','AI drafts, human reviews',3,1,'s'],['e','Human retains',3,3,'h'],['g','Owner stays accountable',4,1,'e']],e:[['a','b'],['b','c','yes'],['b','d','no'],['d','f','no'],['d','e','yes'],['c','g'],['f','g'],['e','g']]},
+ code:[{t:'Customer complaint workflow',lang:'text',src:`Step                           Reversible  Stakes  Judgment/empathy  Accountable   Assign
+Classify the complaint         yes         low     no                team lead     AI executes
+Draft first reply              yes         medium  some              agent         AI drafts, human reviews
+Send the reply                 no          medium  some              agent         Human reviews, then sends
+Offer a refund over the limit  no          high    yes               manager       Human retains
+Call an upset customer back    n/a         high    yes (empathy)     agent         Human retains
+Log the outcome                yes         low     no                team lead     AI executes
+
+Over-delegation to spot: "Claude's drafts are good, so let it send replies
+and approve refunds" - sending and refunds are not reversible.`}]}],
 
 '4.3':[{t:'Worked example: turning a manual task into a repeatable workflow',
- note:'A recurring task done by ad hoc prompting gets inconsistent. Capture the instructions in a Project, put the template or procedure in a Skill, connect the sources it needs, and use code execution for the exact parts. Write it so a colleague who inherits it can run it, and the output looks the same across runs and users.',
- flow:{n:[['a','Recurring task, done ad hoc',0,1,'e'],['b','Write instructions once in a Project',1,0,'s'],['c','Procedure or template as a Skill',1,1,'s'],['d','Connect needed sources',1,2,'s'],['e','Exact steps via code execution',1,3,'s'],['f','Test with a colleague; document how to run and fix it',2,1,'h']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','f'],['c','f'],['d','f'],['e','f']]}}],
+ note:'A recurring task done with fresh prompts each time gives inconsistent results. Write the instructions once in a Project, put the template or procedure in a Skill, connect the sources it needs, and use code execution for the parts that must be exact. Test consistency by running the same inputs twice and having a colleague run it. Document the setup, the owner and how to update it, so whoever inherits it can run and fix it.',
+ flow:{n:[['a','Task done ad hoc',0,1,'e'],['b','Instructions in Project',1,0,'s'],['c','Template as a Skill',1,1,'s'],['d','Connect the sources',1,2,'s'],['e','Exact steps in code',1,3,'s'],['f','Same input, same output?',2,1,'d'],['h','Document it, name owner',3,0,'e'],['g','Tighten the weak part',3,2,'s']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','f'],['c','f'],['d','f'],['e','f'],['f','h','yes'],['f','g','no'],['g','f','re-test']]}}],
 
 '4.4':[{t:'Worked example: explaining Claude to a skeptical stakeholder',
- note:'Say what Claude can do reliably for this use case, what it cannot guarantee, what human oversight stays in place, and what outcome to expect. Neither overstate ("it will replace the team") nor understate ("it is just autocomplete").',
+ note:'Give a skeptical stakeholder a balanced picture: what Claude does reliably for this use, what it cannot guarantee, what human checks stay in place, and what result to expect. Do not oversell ("it will replace the team") or undersell ("it is just autocomplete"). If your message leans either way, rewrite it with concrete evidence.',
+ flow:{n:[['a','Skeptical stakeholder',0,1,'e'],['b','What it does reliably',1,1,'s'],['c','What it cannot guarantee',2,1,'s'],['d','Human checks kept',3,1,'s'],['e','Expected outcome',4,1,'s'],['f','Over- or under-selling?',5,1,'d'],['g','Balanced message',6,0,'e'],['h','Rewrite with evidence',6,2,'h']],e:[['a','b'],['b','c'],['c','d'],['d','e'],['e','f'],['f','g','no'],['f','h','yes'],['h','b','redo']]},
  code:[{t:'Balanced statement',lang:'text',src:`Claude can draft first versions of these reports in minutes and summarize the source
 data accurately when it is attached. It can still miss context it was not given or
 state something wrong with confidence, so an analyst will check figures and approve
@@ -3763,18 +3795,21 @@ every report before it leaves the team. Expect faster first drafts, not unattend
 final reports.`}]}],
 
 '5.1':[{t:'Worked example: a Project set up for a recurring use case',
- note:'For each requirement, choose where it belongs. Standing behavior and tone belong in instructions. Reference material Claude should consult belongs in knowledge sources. A repeatable procedure with a fixed output belongs in a Skill. Keep unrelated work streams in separate Projects so context and memory do not leak between them.',
+ note:'For each requirement, decide where it belongs in the Project. Rules and tone that apply every time go in the instructions. Reference material Claude should consult goes in knowledge files. A repeatable procedure with a fixed output goes in a Skill. Decisions from earlier chats in this work stream live in the Project\'s own memory. Keep unrelated work (for example Human Resources drafting) in a separate Project so background and memory do not leak between them.',
+ flow:{n:[['a','Project requirement',0,1,'e'],['b','Rules: instructions',1,0,'s'],['c','Reference: knowledge',1,1,'s'],['d','Fixed output: Skill',1,2,'s'],['e','Past decisions: memory',1,3,'s'],['f','Run sample requests',2,1,'s'],['g','Other work leaking in?',3,1,'d'],['h','Ready to use',4,0,'e'],['i','Split into Projects',4,2,'h']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','f'],['c','f'],['d','f'],['e','f'],['f','g'],['g','h','no'],['g','i','yes']]},
  code:[{t:'Where each requirement goes',lang:'text',src:`"Always answer as our support team, polite, under 120 words"   -> Project instructions
 Current return policy PDF, FAQ document                          -> Knowledge sources
 Weekly escalation report in our exact layout                     -> Skill
+Decisions agreed in earlier chats in this Project                -> Project-scoped memory
 Unrelated HR drafting                                            -> separate Project`}]}],
 
 '5.2':[{t:'Worked example: connecting sources and keeping them clean',
- note:'A connector (Google Drive, Gmail) stays live and current, but pulls in whatever it can reach, including noise. An upload is a fixed snapshot you control, but goes stale. Curate what you upload or connect: current, relevant, and free of duplicates and drafts.',
- flow:{n:[['a','Need a source in the workflow',0,1,'e'],['b','Changes often?',1,1,'d'],['c','Connector: stays current, scope it tightly',2,0,'s'],['d','Upload: fixed snapshot, refresh on a schedule',2,2,'s'],['e','Curate: remove duplicates, drafts, outdated files',3,1,'h']],e:[['a','b'],['b','c','yes'],['b','d','no'],['c','e'],['d','e']]}}],
+ note:'A connector (for example Google Drive or Gmail) reads the live source with your own permissions, so it stays current but can also pull in anything you can see, including old drafts and clutter. An upload is a fixed copy you control, but it goes out of date and must be replaced when the original changes. Keep both clean: current, relevant, with no duplicates or old versions. Check what a connector can and cannot reach before you build on it.',
+ flow:{n:[['a','Source needed',0,1,'e'],['b','Changes often?',1,1,'d'],['c','Connector: live access',2,0,'s'],['d','Upload: fixed copy',2,2,'s'],['c2','Limit what it can reach',3,0,'s'],['d2','Refresh on a schedule',3,2,'s'],['e','Remove dupes, old drafts',4,1,'h'],['f','Old files show up?',5,1,'d'],['g','Ready to build on',6,1,'e']],e:[['a','b'],['b','c','yes'],['b','d','no'],['c','c2'],['d','d2'],['c2','e'],['d2','e'],['e','f'],['f','g','no'],['f','e','yes']]}}],
 
 '5.3':[{t:'Worked example: persistent instructions vs the per-request prompt',
- note:'Persistent instructions hold what should be true every time: role, tone, rules, formats, things to never do. The request itself holds what changes: today\'s task and inputs. Anticipate the cases and constraints so outputs stay uniform across people and days.',
+ note:'Persistent instructions hold what should be true every time: role, tone, rules, formats, and things to never do. The request holds what changes: today\'s task and inputs. Project instructions apply to every chat in that Project; account preferences in settings apply across all your chats. Plan for the common cases so outputs look the same across people and days, and write each rule so any two people would read it the same way.',
+ flow:{n:[['a','New instruction',0,1,'e'],['b','Where does it apply?',1,1,'d'],['d','Put it in the request',2,0,'s'],['x','Account preferences',2,1,'s'],['c','Project instructions',2,2,'s'],['e','Read the same by anyone?',3,2,'d'],['g','Uniform outputs',4,1,'e'],['f','Reword the rule',4,3,'h']],e:[['a','b'],['b','d','today'],['b','x','all chats'],['b','c','Project'],['c','e'],['e','g','yes'],['e','f','no'],['f','c','update']]},
  code:[{t:'Project instructions (persistent)',lang:'text',src:`You draft customer emails for Northwind Support.
 Always: greet by first name, use plain language, under 120 words, end with the ticket number.
 Never: promise refunds or dates; escalate anything legal or safety-related to a human.
@@ -3782,22 +3817,24 @@ If the ticket is missing an order number, ask for it before drafting.`},
  {t:'Per-request prompt (changes each time)',lang:'text',src:`Ticket 5521 attached. Customer is asking why delivery is late. Draft a reply.`}]}],
 
 '5.4':[{t:'Worked example: quality has shifted, which layer is responsible?',
- note:'When a working setup starts producing worse output, check the layers one by one: did the instructions change, are the knowledge files out of date, did a Skill version change, or has accumulated memory started steering answers. Fix the layer that changed, then re-test on the same sample requests.',
- flow:{n:[['a','Output quality dropped',0,1,'e'],['b','Instructions edited recently?',1,0,'d'],['c','Knowledge files outdated or conflicting?',1,1,'d'],['d','Skill version changed?',1,2,'d'],['e','Memory carrying stale preferences?',1,3,'d'],['f','Restore or fix that layer',2,1,'s'],['g','Re-test on saved sample requests',3,1,'s']],e:[['a','b'],['a','c'],['a','d'],['a','e'],['b','f'],['c','f'],['d','f'],['e','f'],['f','g']]}}],
+ note:'When a setup that used to work starts giving worse answers, check each layer in turn: were the instructions edited, are the knowledge files out of date, did a Skill version change, or is saved memory steering answers. Match the symptom to the layer: a retired document being quoted points to stale knowledge; another client\'s terms appearing points to memory. A layer that did not change cannot explain a change in output, and a stronger model will not fix outdated sources (exam guide sample question 2). Fix the layer that changed, then re-test on the same sample requests.',
+ flow:{n:[['a','Output got worse',0,0,'e'],['b','Instructions edited?',1,0,'d'],['c','Knowledge files stale?',1,1,'d'],['d','Skill version changed?',1,2,'d'],['e','Memory steering it?',1,3,'d'],['f','Fix that layer, re-test',2,1,'s'],['h','Better now?',3,1,'d'],['i','Done',4,0,'e'],['j','Escalate to admin',2,3,'h']],e:[['a','b'],['b','c','no'],['c','d','no'],['d','e','no'],['b','f'],['c','f'],['d','f'],['e','f'],['e','j','none'],['f','h'],['h','i','yes'],['h','j','no']]}}],
 
 '6.1':[{t:'Worked example: is this use case appropriate?',
- note:'Classify a proposed use as appropriate, appropriate with safeguards, or inappropriate, and write down why. Consider whether the task suits an AI, how much of it can be delegated, whether any third-party Skill or connector is trustworthy, and the Anthropic Usage Policy.',
- flow:{n:[['a','Proposed use case',0,1,'e'],['b','Allowed by the Usage Policy and company policy?',1,1,'d'],['c','Inappropriate: document the rationale',2,0,'h'],['d','Needs human judgment or high-stakes decisions?',2,2,'d'],['e','Appropriate with safeguards: review, limits, audit',3,2,'s'],['f','Third-party Skill or connector trusted?',3,3,'d'],['g','Appropriate',4,3,'s']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','e','yes'],['d','f','no'],['f','g','yes'],['f','e','unsure']]}}],
+ note:'Sort a proposed use into appropriate, appropriate with safeguards, or inappropriate, and write down why. Check the Anthropic Usage Policy and company policy, whether the task suits AI, how much can be handed over, and whether any third-party Skill or connector can be trusted. A safeguard is a defined check: who reviews, what they check, and when. A final, unreviewed decision about a person (benefits, medical, legal) goes too far. Internal does not mean vetted: a Skill is software that gets the same access as your session.',
+ flow:{n:[['a','Proposed use',0,1,'e'],['b','Policy allows it?',1,1,'d'],['c','Decline; record why',2,0,'h'],['d','Skill/connector vetted?',2,2,'d'],['f','High stakes or judgment?',3,2,'d'],['x','Security review first',3,3,'h'],['e','OK with a review gate',4,1,'s'],['g','Appropriate as is',4,3,'e']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','f','yes'],['d','x','no'],['f','e','yes'],['f','g','no']]}}],
 
 '6.2':[{t:'Worked example: handling sensitive data',
- note:'Classify the information first (public, internal, confidential, regulated). Redact or anonymize before sharing when the task does not need the identifiers. Think before uploading files for code-executed analysis, and use memory and incognito controls as organization policy requires. When unsure, follow the data policy, not convenience.',
- flow:{n:[['a','Document to share with Claude',0,1,'e'],['b','Classify the data',1,1,'s'],['c','Does the task need real identifiers?',2,1,'d'],['d','Redact or anonymize first',3,0,'s'],['e','Allowed by policy to use here?',3,2,'d'],['f','Proceed; consider incognito',4,2,'s'],['g','Do not upload; ask data owner or security',4,3,'h']],e:[['a','b'],['b','c'],['c','d','no'],['c','e','yes'],['d','e'],['e','f','yes'],['e','g','no']]},
- code:[{t:'Redaction example',lang:'text',src:`Before: "Maria Lopez (SSN 123-45-6789) disputes a charge of $482 on 3 May."
-After:  "[CUSTOMER] (SSN [REDACTED]) disputes a charge of $482 on 3 May."`}]}],
+ note:'First classify the information (public, internal, confidential or regulated); when unsure, treat it as the more sensitive level. Check what policy allows for that level before sharing anything. Remove identifying details before uploading, not after: asking Claude to anonymize a file you already uploaded means it was already shared. Free-text fields often hide names and personal details. Incognito and a restricted Project control who sees results and how long they are kept, not what you disclosed (exam guide sample question 3). Then set memory controls to match.',
+ flow:{n:[['a','Data for Claude',0,1,'e'],['b','Classify sensitivity',1,1,'s'],['c','Policy allows tier?',2,1,'d'],['g','Stop: ask data owner',3,0,'h'],['d','Remove names, code IDs',3,2,'s'],['e','Screen free-text fields',4,2,'s'],['f','Upload; set memory',5,1,'e']],e:[['a','b'],['b','c'],['c','g','no'],['c','d','redact'],['c','f','yes'],['d','e'],['e','f']]},
+ code:[{t:'Redaction example',lang:'text',src:`Before: "Maria Lopez, 12 Elm St, rated 2/5. Exit comment: my manager Raj ignored my
+         requests after my surgery."
+After:  "EMP-0417, rated 2/5. Exit comment: [MANAGER] ignored my requests after
+         [HEALTH DETAIL]."   (address removed; name replaced by a code; free text screened)`}]}],
 
 '6.3':[{t:'Worked example: policy gap or training gap?',
- note:'When people use AI in ways that cause trouble, find the real cause. If there is no rule for the situation, that is a policy gap: write or update the policy. If the rule exists but people do not know or follow it, that is a training gap: coach and communicate. Also look for ethical risks (bias, hidden AI use) and Diligence lapses (not checking output).',
- flow:{n:[['a','Observed problem in AI use',0,1,'e'],['b','Is there a policy covering it?',1,1,'d'],['c','Policy gap: write or clarify the rule',2,0,'s'],['d','People unaware or not following it?',2,2,'d'],['e','Training gap: train and reinforce',3,2,'s'],['f','Diligence lapse: add review step and ownership',3,3,'s']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','e','yes'],['d','f','no']]},
+ note:'When AI use causes trouble, find the real cause. No rule covers it: that is a policy gap, so write or clarify the rule. The rule exists but people did not know it: that is a training gap, so coach and communicate. People knew but skipped it because the approved way is slow: make the safe way the easy default and add a review step with a named owner. Also watch for ethical risks (bias, hidden AI use) and lapses in Diligence (not checking output). Banning the tool or blaming individuals rarely closes the gap. The exam guide names this distinction without defining it; these definitions are the common reading.',
+ flow:{n:[['a','Problem in AI use',0,1,'e'],['b','A rule covers it?',1,1,'d'],['c','Policy gap: write rule',2,0,'s'],['d','People knew the rule?',2,2,'d'],['e','Training gap: coach',3,1,'s'],['f','Skipped: fix friction',3,3,'h'],['g','Track if it recurs',4,1,'e']],e:[['a','b'],['b','c','no'],['b','d','yes'],['d','e','no'],['d','f','yes'],['c','g'],['e','g'],['f','g']]},
  code:[{t:'Example',lang:'text',src:`Observed: a team pasted client contracts into a personal account.
 Policy says: "No client data in personal accounts."  Rule exists, people unaware -> training gap.
 Observed: nobody checks AI-written figures before sending. No review rule -> policy gap
