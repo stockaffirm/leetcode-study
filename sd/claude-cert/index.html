@@ -145,7 +145,7 @@
     app.innerHTML = head() + (S.err ? `<p class="msg err">${esc(S.err)}</p>` : "") +
       `<p class="lead">Watch the lesson, read the source, then explain or implement it from memory. Tick each step.${S.meta.udemyHome ? ` <a href="${esc(safeUrl(S.meta.udemyHome))}" target="_blank" rel="noopener noreferrer">Open Udemy</a>` : ""}</p>
       <div class="card"><h2>${pct}% complete</h2><div class="bar"><i style="width:${pct}%"></i></div><small>${T.di} of ${T.ti} topics fully mastered · ${T.d} of ${T.t} steps</small>
-      <div class="flt"><small>Exam:</small>${[["ALL", "All"], ["P", "Professional"], ["A", "Arch. Foundations"], ["D", "Dev. Foundations"]].map(([k, l]) => `<button class="btn sm${S.exam === k ? " on" : ""}" data-e="${k}">${l}</button>`).join("")}</div>
+      <div class="flt"><small>Exam:</small>${[["ALL", "All"], ["P", "Professional"], ["A", "Arch. Foundations"], ["D", "Dev. Foundations"]].concat(S.view === "mm" ? [["DP", "Dev. Professional"], ["AS", "Associate"]] : []).map(([k, l]) => `<button class="btn sm${S.exam === k ? " on" : ""}" data-e="${k}">${l}</button>`).join("")}</div>
       <div class="flt"><small>View:</small>${[["topics", "Topics"], ["bp", "Exam blueprint"], ["mm", "Mind maps"]].map(([k, l]) => `<button class="btn sm${(S.view || "topics") === k ? " on" : ""}" data-v="${k}">${l}</button>`).join("")}</div>
       ${next ? `<div class="btns"><button class="btn sm pri" id="nx">Jump to next unfinished topic</button></div>` : `<p class="msg">Everything in this view is done.</p>`}</div>` + (S.view === "bp" ? bpHtml() : S.view === "mm" ? mmHtml() : blueprint() +
       OS.map(s => { const idx = s.items.map((it, i) => i).filter(i => vis(s.items[i])); if(!idx.length) return "";
@@ -161,7 +161,7 @@
     const rq = $("#req"); if(rq) rq.onclick = requestAccess;
     app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => toggle(b.dataset.k));
     app.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { S.exam = b.dataset.e; render(); });
-    app.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { S.view = b.dataset.v; if(S.view === "bp" && S.exam === "ALL") S.exam = "P"; render(); });
+    app.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { S.view = b.dataset.v; if(S.view !== "mm" && (S.exam === "DP" || S.exam === "AS")) S.exam = "ALL"; if(S.view === "bp" && S.exam === "ALL") S.exam = "P"; render(); });
     app.querySelectorAll("[data-ob]").forEach(b => b.onclick = () => { const [di, oi] = b.dataset.ob.split(".").map(Number); toggleObj(di, oi); });
     app.querySelectorAll("[data-j]").forEach(a => a.onclick = e => { e.preventDefault(); jump(a.dataset.j); });
     app.querySelectorAll("details[data-bd]").forEach(d => d.addEventListener("toggle", () => { if(d.open) openB.add(d.dataset.bd); else openB.delete(d.dataset.bd); }));
